@@ -57,50 +57,6 @@
   #minimapWrap .cap { text-align: center; font-size: 10.5px; font-weight: 800; color: #8a6a4a; margin-top: 2px; white-space: nowrap; }
   #minimapWrap .cap b { color: #d9607a; }
 
-  /* アナログ時計：右下のカメラボタン（#shutterWrap）の真上に常時表示。
-     夕方・夜に島の色味が変わっても「いま何時だからか」が分かるよう、
-     文字盤の色も時間帯で変える。カメラの中心（右から44px）に時計の中心を
-     合わせ、カメラの箱（高さ89px＋下余白10px）の少し上に置く */
-  #clockWrap {
-    position: fixed; z-index: 5;
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 105px);
-    right: 10px;
-    width: 68px; pointer-events: none; text-align: center;
-  }
-  #clockFace {
-    display: block; width: 52px; height: 52px; margin: 0 auto;
-    filter: drop-shadow(0 1px 2px rgba(74,52,33,.35));
-  }
-  #clockFace .rim { fill: #b57e4a; stroke: #7a5230; stroke-width: 3; }
-  #clockFace .dial { fill: #fffbf0; stroke: #e3d3ae; stroke-width: 2; transition: fill .6s; }
-  #clockWrap.morning .dial { fill: #fff3d6; }
-  #clockWrap.evening .dial { fill: #ffdfba; }
-  #clockWrap.night .dial { fill: #33406b; stroke: #232c4d; }
-  #clockFace .ticks {
-    fill: none; stroke: #d8c49a; stroke-width: 5; stroke-linecap: round;
-    stroke-dasharray: 0.1 18.23;
-  }
-  #clockWrap.night .ticks { stroke: #7f8fc0; }
-  #clockFace .star { fill: #ffe89a; opacity: 0; transition: opacity .6s; }
-  #clockWrap.night .star { opacity: 1; }
-  #clockFace text {
-    font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
-    font-size: 13px; font-weight: 800; fill: #8a6a4a; text-anchor: middle;
-  }
-  #clockWrap.night text { fill: #ffe89a; }
-  #clockHourHand { fill: #4a3421; }
-  #clockWrap.night #clockHourHand { fill: #fffbf0; }
-  #clockMinuteHand { fill: #d9607a; }
-  #clockSecondHand { stroke: #3d9dbd; stroke-width: 2; stroke-linecap: round; }
-  #clockWrap .cap {
-    font-size: 11px; font-weight: 800; color: #8a6a4a;
-    margin-top: 2px; white-space: nowrap;
-    /* 枠がないぶん、島の色の上でも読めるよう文字に淡い縁取りを付ける */
-    text-shadow: 0 1px 0 rgba(255,251,240,.95), 0 0 5px rgba(255,251,240,.95),
-      0 0 5px rgba(255,251,240,.95);
-  }
-  #clockPhase { color: #d9607a; }
-  #clockDigital { color: #4a3421; font-variant-numeric: tabular-nums; }
 
   #tools {
     position: fixed; z-index: 5; left: 8px;
@@ -1335,25 +1291,6 @@
   <div class="cap" id="zoneCap">いま：<b>まち</b></div>
 </div>
 
-<div id="clockWrap" role="img" aria-label="いまの時刻">
-  <svg id="clockFace" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-    <circle class="rim" cx="50" cy="50" r="47" />
-    <circle class="dial" cx="50" cy="50" r="40" />
-    <circle class="star" cx="33" cy="32" r="1.9" />
-    <circle class="star" cx="67" cy="29" r="1.4" />
-    <circle class="star" cx="63" cy="68" r="1.6" />
-    <circle class="ticks" cx="50" cy="50" r="35" transform="rotate(-90 50 50)" />
-    <text x="50" y="27.5">12</text>
-    <text x="73" y="55">3</text>
-    <text x="50" y="82">6</text>
-    <text x="27" y="55">9</text>
-    <rect id="clockHourHand" x="46.4" y="28" width="7.2" height="26" rx="3.6" />
-    <rect id="clockMinuteHand" x="47.7" y="17" width="4.6" height="37" rx="2.3" />
-    <line id="clockSecondHand" x1="50" y1="58" x2="50" y2="15" />
-    <circle cx="50" cy="50" r="4.6" fill="#7a5230" stroke="#fffbf0" stroke-width="1.6" />
-  </svg>
-  <div class="cap"><span id="clockPhase">ひる</span> <span id="clockDigital">12:00</span></div>
-</div>
 
 <div id="tools">
   <button class="toolBtn" id="regBtn" type="button">住民登録</button>
@@ -6347,87 +6284,6 @@
   staticEnts.push({ x: 4900, y: 4570, f: function (g) { drawEntranceSign(g); } });
   staticEnts.push({ x: 5580, y: 4320, f: function (g) { drawRankingBoard(g); } });
 
-  // ---------- 時間帯の色味（夕方・夜） ----------
-  // 重くならないよう、色の計算は1分に1回だけ。描画は島の絵の上に
-  // 半透明の四角を1枚重ねるだけ（星・蛍・街灯などの演出は入れない）。
-  // UIや吹き出しはDOMなので色味の影響を受けず、読みやすさはそのまま。
-  // 写真はcanvasの切り取りなので、夕方・夜の色味もそのまま写る。
-  // [時刻, R, G, B, 濃さ] のキーフレームをなめらかに補間する。
-  var TIME_TINT_KEYS = [
-    [0,    22, 30, 80, 0.35],  // 深夜
-    [4.5,  22, 30, 80, 0.35],
-    [5.5,  70, 60, 110, 0.28], // 夜明け前の紫
-    [6.5,  255, 150, 90, 0.14],// 朝焼け
-    [7.5,  255, 170, 110, 0],  // 昼（色味なし）
-    [16,   255, 170, 110, 0],
-    [17,   255, 130, 55, 0.16],// 夕方
-    [18,   240, 95, 60, 0.22], // 夕焼け
-    [19,   90, 60, 120, 0.30], // 宵の紫
-    [20,   22, 30, 80, 0.35],  // 夜
-    [24,   22, 30, 80, 0.35]
-  ];
-  var timeTint = "";     // 島全体に重ねる色（昼は空文字＝何も描かない）
-  var timeTintMini = ""; // ミニマップ用（薄め）
-  function updateTimeTint() {
-    var d = new Date();
-    var t = d.getHours() + d.getMinutes() / 60;
-    var a = TIME_TINT_KEYS[0], b = TIME_TINT_KEYS[TIME_TINT_KEYS.length - 1];
-    for (var i = 0; i < TIME_TINT_KEYS.length - 1; i++) {
-      if (t >= TIME_TINT_KEYS[i][0] && t <= TIME_TINT_KEYS[i + 1][0]) {
-        a = TIME_TINT_KEYS[i]; b = TIME_TINT_KEYS[i + 1]; break;
-      }
-    }
-    var f = b[0] === a[0] ? 0 : (t - a[0]) / (b[0] - a[0]);
-    var r = Math.round(a[1] + (b[1] - a[1]) * f);
-    var g = Math.round(a[2] + (b[2] - a[2]) * f);
-    var bl = Math.round(a[3] + (b[3] - a[3]) * f);
-    var alpha = a[4] + (b[4] - a[4]) * f;
-    if (alpha < 0.005) { timeTint = ""; timeTintMini = ""; return; }
-    timeTint = "rgba(" + r + "," + g + "," + bl + "," + alpha.toFixed(3) + ")";
-    timeTintMini = "rgba(" + r + "," + g + "," + bl + "," + (alpha * 0.55).toFixed(3) + ")";
-  }
-  updateTimeTint();
-  setInterval(updateTimeTint, 60000);
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) updateTimeTint();
-  });
-
-  // ---------- アナログ時計 ----------
-  // 夕方・夜に画面が暗くなっても「いま何時だからか」が分かるよう、
-  // ミニマップの下に常時表示する。文字盤の色と時間帯の言葉も
-  // 上の色味（夕方・夜）に合わせて切り替える。
-  var clockWrap = document.getElementById("clockWrap");
-  var clockHourHand = document.getElementById("clockHourHand");
-  var clockMinuteHand = document.getElementById("clockMinuteHand");
-  var clockSecondHand = document.getElementById("clockSecondHand");
-  var clockPhase = document.getElementById("clockPhase");
-  var clockDigital = document.getElementById("clockDigital");
-  if (reducedMotion) clockSecondHand.style.display = "none";
-  function updateClock() {
-    var d = new Date();
-    var h = d.getHours(), m = d.getMinutes(), s = d.getSeconds();
-    clockHourHand.setAttribute("transform",
-      "rotate(" + ((h % 12) * 30 + m * 0.5) + " 50 50)");
-    clockMinuteHand.setAttribute("transform",
-      "rotate(" + (m * 6 + s * 0.1) + " 50 50)");
-    clockSecondHand.setAttribute("transform",
-      "rotate(" + (s * 6) + " 50 50)");
-    var phase, key;
-    if (h >= 5 && h < 11) { phase = "あさ"; key = "morning"; }
-    else if (h >= 11 && h < 16) { phase = "ひる"; key = "day"; }
-    else if (h >= 16 && h < 19) { phase = "ゆうがた"; key = "evening"; }
-    else { phase = "よる"; key = "night"; }
-    if (clockWrap.className !== key) clockWrap.className = key;
-    var digital = h + ":" + (m < 10 ? "0" : "") + m;
-    if (clockPhase.textContent !== phase) clockPhase.textContent = phase;
-    if (clockDigital.textContent !== digital) clockDigital.textContent = digital;
-    clockWrap.setAttribute("aria-label", "いまは" + phase + " " + h + "時" + m + "分");
-  }
-  updateClock();
-  setInterval(updateClock, 1000);
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) updateClock();
-  });
 
   function drawScene(g, camX, camY, scale, w, h, now) {
     g.fillStyle = "#54b6e6"; g.fillRect(0, 0, w, h);
@@ -6467,8 +6323,6 @@
     });
     drawHeartsFx(g, now);
     g.restore();
-    // 夕方・夜の色味：半透明の四角1枚だけ
-    if (timeTint) { g.fillStyle = timeTint; g.fillRect(0, 0, w, h); }
   }
 
   // ---------- minimap (static part prerendered) ----------
@@ -6550,7 +6404,6 @@
   function drawMinimap() {
     var w = mmCanvas.width, h = mmCanvas.height;
     mm.drawImage(mmBase, 0, 0);
-    if (timeTintMini) { mm.fillStyle = timeTintMini; mm.fillRect(0, 0, w, h); }
     var vw = viewW / cam.scale / WORLD_W * w, vh = viewH / cam.scale / WORLD_H * h;
     mm.strokeStyle = "#d9607a"; mm.lineWidth = 3.5;
     mm.strokeRect(cam.x / WORLD_W * w - vw / 2, cam.y / WORLD_H * h - vh / 2, vw, vh);
