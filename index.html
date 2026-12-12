@@ -69,9 +69,41 @@
   .toolBtn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(90,58,32,.4); }
   #regBtn { background: #ffd9e2; }
   #friendsBtn { background: #ffe89a; position: relative; }
-  #rankingBtn { background: #ffd9e2; grid-column: 1 / -1; }
+  #residentsBtn { background: #dff3d2; }
+  #rankingBtn { background: #ffd9e2; }
   #rankingBtn .heart { color: #d9607a; }
+  /* ランキングは工事中：絵文字ではなく、少し傾いたゆるいコーンの絵を左に付ける */
+  .coneIcon {
+    display: inline-flex; margin-right: 3px; line-height: 0;
+    vertical-align: -6px; transform: rotate(-6deg);
+  }
+  .coneIcon svg { width: 21px; height: auto; display: block; overflow: visible; }
   #friendsBtn .heart { color: #d9930d; }
+  #residentsBtn .heart { color: #4e7d32; }
+  /* 宣伝ボタンは目立ってかわいく：ピンク〜黄色のまるいピル型＋メガホンがぷるぷる */
+  #promoBtn {
+    grid-column: 1 / -1; border-radius: 999px;
+    background: linear-gradient(90deg, #ffd9e2, #ffe89a);
+    font-size: 14px; letter-spacing: .04em; padding: 7px 11px;
+    box-shadow: 0 3px 0 rgba(90,58,32,.45), inset 0 2px 0 rgba(255,255,255,.75);
+  }
+  #promoBtn:active { box-shadow: 0 1px 0 rgba(90,58,32,.45), inset 0 2px 0 rgba(255,255,255,.75); }
+  .promoMega {
+    display: inline-flex; margin-right: 5px; line-height: 0; vertical-align: -7px;
+    transform-origin: 30% 70%; animation: megaWiggle 2.4s ease-in-out infinite;
+  }
+  .promoMega svg { width: 29px; height: auto; display: block; overflow: visible; }
+  #promoModal h2 .promoMega { margin-right: 7px; vertical-align: -9px; }
+  #promoModal h2 .promoMega svg { width: 37px; }
+  @keyframes megaWiggle {
+    0%, 72%, 100% { transform: rotate(0deg); }
+    78% { transform: rotate(-14deg) scale(1.15); }
+    84% { transform: rotate(10deg) scale(1.15); }
+    90% { transform: rotate(-6deg) scale(1.08); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .promoMega { animation: none; }
+  }
   .zoomRow { display: flex; gap: 6px; grid-column: 1 / -1; }
   .zoomRow .toolBtn { flex: 1; min-height: 34px; font-size: 17px; padding: 2px 0; line-height: 1; }
 
@@ -176,7 +208,7 @@
 
   #dragHint {
     position: fixed; z-index: 4; left: 50%; transform: translateX(-50%);
-    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 146px);
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 192px);
     background: rgba(74,52,33,.68); color: #fffbf0; font-weight: 700; font-size: 11.5px;
     padding: 6px 13px; border-radius: 999px; pointer-events: none; white-space: nowrap;
     max-width: 94vw; transition: opacity .6s;
@@ -283,6 +315,38 @@
   }
   #photoClose:active, .modalClose:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(90,58,32,.3); }
   .photoNote { font-size: 11.5px; color: #8a6a4a; font-weight: 700; margin-top: 9px; line-height: 1.5; text-align: center; }
+
+  /* ---- 島を宣伝 ---- */
+  .promoNote { font-size: 12.5px; font-weight: 700; color: #8a6a4a; line-height: 1.6; text-align: center; margin: 0 0 12px; }
+  .promoNote b { color: #d9607a; }
+  #promoText {
+    width: 100%; font: inherit; font-weight: 700; font-size: 14.5px; color: #4a3421;
+    background: #fff; border: 2.5px solid #e3d3ae; border-radius: 14px;
+    padding: 12px 14px; outline: none; line-height: 1.65; resize: vertical; min-height: 264px;
+  }
+  #promoText:focus { border-color: #3d9dbd; }
+  .promoCount { font-size: 11.5px; font-weight: 700; color: #8a6a4a; text-align: right; margin-top: 5px; }
+  #promoXBtn { background: #2b2b2b; color: #fff; border-color: #2b2b2b; grid-column: 1 / -1; }
+  #promoCopyBtn { background: #ffd9e2; }
+  /* X以外でも宣伝できることが一目で分かるよう、ボタンの手前に置く案内箱。
+     小さい注釈だと気づかれにくいので、ピンクの箱＋貼り付け先のチップで目立たせる */
+  .promoCopyGuide {
+    margin-top: 9px; background: #fff0f4; border: 2.5px solid #f2a7bb;
+    border-radius: 16px; padding: 11px 13px 12px; text-align: center;
+  }
+  .promoCopyGuideTitle { font-weight: 800; font-size: 15.5px; color: #d9607a; line-height: 1.35; }
+  .promoCopyGuide p {
+    margin: 5px 0 0; font-size: 13px; font-weight: 700;
+    color: #6b4a2a; line-height: 1.65;
+  }
+  .promoCopyGuide p b { color: #d9607a; }
+  .promoCopyChips {
+    display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-top: 9px;
+  }
+  .promoCopyChips span {
+    background: #fff; border: 2px solid #f2a7bb; border-radius: 999px;
+    padding: 2px 11px; font-size: 11.5px; font-weight: 800; color: #b04a63; line-height: 1.5;
+  }
 
   /* ---- registration ---- */
   .resRow {
@@ -810,6 +874,16 @@
   .fInfo { flex: 1; min-width: 0; }
   .fName { font-weight: 800; font-size: 14px; line-height: 1.3; }
   .fMeta { font-size: 11.5px; font-weight: 700; color: #8a6a4a; margin-top: 1px; line-height: 1.4; }
+  /* 住民帳の作者表示。名前のすぐ下で、誰のキャラか分かるようにする */
+  .fAuthor { font-size: 12.5px; font-weight: 800; color: #b04a63; margin-top: 2px; line-height: 1.4; overflow-wrap: anywhere; }
+  .fAuthor .fAuthorLabel { color: #8a6a4a; font-size: 11.5px; }
+  .fAuthor.unregistered { color: #b39a72; }
+  .metBadge {
+    display: inline-block; margin-left: 6px; padding: 1px 8px; vertical-align: 2px;
+    font-size: 10.5px; font-weight: 800; line-height: 1.5; white-space: nowrap;
+    border-radius: 999px; border: 2px solid #c4e0ae; background: #eef7e4; color: #4e7d32;
+  }
+  .metBadge.unmet { border-color: #e3d3ae; background: #f7f1e3; color: #a68a5f; }
   .miniGauge { height: 8px; background: #f3e7c8; border-radius: 999px; margin-top: 5px; overflow: hidden; }
   .miniGauge > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #a8dcf2, #5da85e); transition: width .4s; }
   .friendRow .miniGauge > div { background: linear-gradient(90deg, #f2a7bb, #e85d8a); }
@@ -983,7 +1057,9 @@
 <div id="tools">
   <button class="toolBtn" id="regBtn" type="button">住民登録</button>
   <button class="toolBtn" id="friendsBtn" type="button"><span class="heart">✦</span> ステータス帳</button>
-  <button class="toolBtn" id="rankingBtn" type="button"><span class="heart">♥</span> ランキング</button>
+  <button class="toolBtn" id="residentsBtn" type="button"><span class="heart">✎</span> 住民帳</button>
+  <button class="toolBtn" id="rankingBtn" type="button" aria-label="ランキング（工事中）"><span class="coneIcon" aria-hidden="true"><svg viewBox="0 0 36 36" aria-hidden="true" focusable="false"><path d="M18 3.6 C19.6 3.6 20.2 4.8 20.8 7 L26.2 28.6 C26.5 30 25.4 30.8 23.8 30.9 L12.2 30.9 C10.6 30.8 9.5 30 9.8 28.6 L15.2 7 C15.8 4.8 16.4 3.6 18 3.6 Z" fill="#ff9f43" stroke="#7a5230" stroke-width="2.6" stroke-linejoin="round"/><path d="M12.9 18.4 L23.1 18.4 L24.6 24.2 L11.4 24.2 Z" fill="#fffbf0"/><path d="M15.6 9.2 C15.1 11.4 14.6 13.6 14.1 15.8" fill="none" stroke="#ffd9a8" stroke-width="2.4" stroke-linecap="round"/><rect x="3.4" y="29.2" width="29.2" height="5.2" rx="2.6" fill="#f28c28" stroke="#7a5230" stroke-width="2.6"/></svg></span><span class="heart">♥</span> ランキング</button>
+  <button class="toolBtn" id="promoBtn" type="button"><span class="promoMega" aria-hidden="true"><svg viewBox="0 0 60 44" aria-hidden="true" focusable="false"><path d="M50.5 11.5 Q54.5 19 50.3 26.8" fill="none" stroke="#e85d8a" stroke-width="2.7" stroke-linecap="round"/><path d="M55 7.2 Q60.5 19 54.8 31" fill="none" stroke="#f2a7bb" stroke-width="2.7" stroke-linecap="round"/><path d="M18.6 23.8 L21.2 36.4 C21.5 38.9 25.9 38.8 25.7 36.1 L24.4 25.6 C22.6 24.6 20.4 24 18.6 23.8 Z" fill="#ffe89a" stroke="#7a5230" stroke-width="2.8" stroke-linejoin="round"/><path d="M14.2 15.6 C23.5 11.4 33.5 7.8 41.8 6.1 L42.6 31.9 C34.2 30.6 23.8 27.2 14.1 23.6 C12.9 21.1 13 18.1 14.2 15.6 Z" fill="#fffbf0" stroke="#7a5230" stroke-width="2.8" stroke-linejoin="round"/><path d="M33.8 10.6 C35.2 16.2 35.1 22 33.7 27.6" fill="none" stroke="#f2a7bb" stroke-width="4.6" stroke-linecap="round"/><ellipse cx="42.4" cy="19" rx="4.7" ry="12.9" fill="#ffd9e2" stroke="#7a5230" stroke-width="2.8" transform="rotate(2 42.4 19)"/><ellipse cx="42.9" cy="19" rx="2" ry="8.2" fill="#efa9bc" transform="rotate(2 42.9 19)"/><rect x="4.6" y="15.4" width="9.6" height="8.4" rx="3.6" fill="#ffe89a" stroke="#7a5230" stroke-width="2.8" transform="rotate(-3 9.4 19.6)"/></svg></span>島を宣伝</button>
   <div class="zoomRow">
     <button class="toolBtn" id="zoomOut" type="button" aria-label="ズームアウト">−</button>
     <button class="toolBtn" id="zoomIn" type="button" aria-label="ズームイン">＋</button>
@@ -1050,6 +1126,9 @@
     <div class="capacityNotice" id="capacityNotice" role="status"></div>
     <div class="fieldLabel">① 名前を教えてね</div>
     <input id="regName" type="text" maxlength="12" value="新キャラさん" placeholder="新キャラさん" autocomplete="off" />
+    <div class="fieldLabel">この住民の作者</div>
+    <input id="regAuthor" class="textInput" type="text" maxlength="20" placeholder="作者の名前" autocomplete="off" />
+    <div class="imgPickNote" style="margin-top:7px">住民帳に表示されるよ。スタンプの作者名を入れてね</div>
     <div class="fieldLabel">② 主に生息するゾーンを選んで</div>
     <div class="zoneGrid" id="zoneGrid">
       <button class="zoneCard" type="button" data-zone="machi">
@@ -1206,7 +1285,7 @@
     </div>
     <div class="regNote" id="residentTypeNote" style="margin:0 0 9px">はじめて登録するキャラは「新住民」のままでOKだよ</div>
     <button id="cardExportBtn" type="button">住民登録カードを書き出す</button>
-    <div class="regNote" id="cardExportStatus" role="status" aria-live="polite">①の名前と③の正面画像があれば書き出せるよ</div>
+    <div class="regNote" id="cardExportStatus" role="status" aria-live="polite">①の名前・作者と③の正面画像があれば書き出せるよ</div>
     <div id="cardExportResult" style="display:none">
       <div class="cardDoneTitle" id="cardDoneTitle">住民登録カードができたよ！</div>
       <div class="cardFileNameLabel">ファイル名</div>
@@ -1219,7 +1298,7 @@
     <div class="fieldLabel">⑧ 管理人へ送付する</div>
     <div class="regNote" style="margin:0 0 9px">押すと注意書きの確認シートが出るよ。同意したら管理人に送られるよ（注意書きはこの画面の一番下にもあるよ）</div>
     <button id="cardSendBtn" type="button">管理人へ送付する</button>
-    <div class="regNote" id="cardSendStatus" role="status" aria-live="polite">⑦の「新住民／既存住民」の選び方も一緒に送るよ。①の名前と③の正面画像があれば送れるよ</div>
+    <div class="regNote" id="cardSendStatus" role="status" aria-live="polite">⑦の「新住民／既存住民」の選び方も一緒に送るよ。①の名前・作者と③の正面画像があれば送れるよ</div>
 
     <div class="cardLoadBox">
       <div class="fieldLabel cardLoadTitle">保存した住民登録カードを読み込んで直す</div>
@@ -1239,8 +1318,9 @@
         <li>登録できない場合も、基本的にお知らせはしません。</li>
         <li>テスト版のため、住民として登録されたあとでも、<b>予告なく島からいなくなる</b>可能性があります。</li>
         <li>ランキングはテスト版のため、まだ機能していません。</li>
-        <li>居住期間や料金は未定です。<b>テスト版の間は無料</b>です。</li>
+        <li><b>住民登録は無料</b>です。正式版ではどうするかまだ未定です。</li>
         <li>好感度などの記録は、使っている<b>端末の中だけ</b>に保存されます。</li>
+        <li>キャラクターを住民登録したら、<b>なるべくご自身でもこの島の宣伝をお願いします</b>。この島に人が訪れてくれることが、とても重要です。左下メニューの「島を宣伝」ボタンから、URL入りの定型文ですぐ投稿できます。</li>
       </ul>
     </div>
 
@@ -1262,8 +1342,9 @@
         <li>登録できない場合も、基本的にお知らせはしません。</li>
         <li>テスト版のため、住民として登録されたあとでも、<b>予告なく島からいなくなる</b>可能性があります。</li>
         <li>ランキングはテスト版のため、まだ機能していません。</li>
-        <li>居住期間や料金は未定です。<b>テスト版の間は無料</b>です。</li>
+        <li><b>住民登録は無料</b>です。正式版ではどうするかまだ未定です。</li>
         <li>好感度などの記録は、使っている<b>端末の中だけ</b>に保存されます。</li>
+        <li>キャラクターを住民登録したら、<b>なるべくご自身でもこの島の宣伝をお願いします</b>。この島に人が訪れてくれることが、とても重要です。左下メニューの「島を宣伝」ボタンから、URL入りの定型文ですぐ投稿できます。</li>
       </ul>
     </div>
     <div class="sendConfirmBtns">
@@ -1346,8 +1427,42 @@
     <div class="friendSummary" id="friendSummary"></div>
     <div id="rareCollection"></div>
     <div id="friendList"></div>
-    <div class="regNote">友達になると、たまに居場所を教えてくれるよ<br />おしゃべりは2時間に1回、撮影は1日1回、好感度アップ<br />仕草を撮るとプロフィールで見れるよ</div>
+    <div class="regNote">友達になると、たまに居場所を教えてくれるよ<br />おしゃべりは2時間に1回、撮影は1日1回、好感度アップ<br />仕草を撮るとプロフィールで見れるよ<br />まだ会っていない住民は「住民帳」にいるよ</div>
     <button id="friendsClose" type="button" style="width:100%;margin-top:10px;font:inherit;font-weight:800;font-size:14px;color:#8a6a4a;background:transparent;border:none;cursor:pointer;min-height:44px">閉じる</button>
+  </div>
+</div>
+
+<div class="modal" id="residentsModal" role="dialog" aria-modal="true" aria-label="住民帳">
+  <div class="card">
+    <h2>住民帳</h2>
+    <div class="friendSummary" id="residentSummary"></div>
+    <div id="residentList"></div>
+    <div class="regNote">島に住んでいる住民ぜんぶの名簿だよ<br />まだ会っていない住民の姿は、会いに行くまでのお楽しみ</div>
+    <button id="residentsClose" type="button" style="width:100%;margin-top:10px;font:inherit;font-weight:800;font-size:14px;color:#8a6a4a;background:transparent;border:none;cursor:pointer;min-height:44px">閉じる</button>
+  </div>
+</div>
+
+<div class="modal" id="promoModal" role="dialog" aria-modal="true" aria-label="島を宣伝する">
+  <div class="card">
+    <button id="promoClose" class="modalClose" type="button" aria-label="閉じる">×</button>
+    <h2><span class="promoMega" aria-hidden="true"><svg viewBox="0 0 60 44" aria-hidden="true" focusable="false"><path d="M50.5 11.5 Q54.5 19 50.3 26.8" fill="none" stroke="#e85d8a" stroke-width="2.7" stroke-linecap="round"/><path d="M55 7.2 Q60.5 19 54.8 31" fill="none" stroke="#f2a7bb" stroke-width="2.7" stroke-linecap="round"/><path d="M18.6 23.8 L21.2 36.4 C21.5 38.9 25.9 38.8 25.7 36.1 L24.4 25.6 C22.6 24.6 20.4 24 18.6 23.8 Z" fill="#ffe89a" stroke="#7a5230" stroke-width="2.8" stroke-linejoin="round"/><path d="M14.2 15.6 C23.5 11.4 33.5 7.8 41.8 6.1 L42.6 31.9 C34.2 30.6 23.8 27.2 14.1 23.6 C12.9 21.1 13 18.1 14.2 15.6 Z" fill="#fffbf0" stroke="#7a5230" stroke-width="2.8" stroke-linejoin="round"/><path d="M33.8 10.6 C35.2 16.2 35.1 22 33.7 27.6" fill="none" stroke="#f2a7bb" stroke-width="4.6" stroke-linecap="round"/><ellipse cx="42.4" cy="19" rx="4.7" ry="12.9" fill="#ffd9e2" stroke="#7a5230" stroke-width="2.8" transform="rotate(2 42.4 19)"/><ellipse cx="42.9" cy="19" rx="2" ry="8.2" fill="#efa9bc" transform="rotate(2 42.9 19)"/><rect x="4.6" y="15.4" width="9.6" height="8.4" rx="3.6" fill="#ffe89a" stroke="#7a5230" stroke-width="2.8" transform="rotate(-3 9.4 19.6)"/></svg></span>島を宣伝</h2>
+    <p class="promoNote">島のURL入りの定型文だよ。<b>自由に直して</b>から投稿してね。<br />この島に人が訪れてくれることが、とても重要だよ</p>
+    <div class="gestureToggle" role="group" aria-label="定型文の種類">
+      <button type="button" id="promoTplVisitor" class="sel" aria-pressed="true">遊びに来てね版</button>
+      <button type="button" id="promoTplAuthor" aria-pressed="false">うちの子が住んでます版</button>
+    </div>
+    <textarea id="promoText" rows="7" aria-label="宣伝文"></textarea>
+    <div class="promoCount" id="promoCount"></div>
+    <div class="promoCopyGuide">
+      <div class="promoCopyGuideTitle">Xだけじゃないよ！</div>
+      <p>下の<b>「文をコピー」</b>を押せば、この文をそのまま<br /><b>noteやInstagram</b>など、好きな場所に貼り付けて宣伝できるよ</p>
+      <div class="promoCopyChips" aria-hidden="true"><span>note</span><span>Instagram</span><span>ブログ</span><span>その他のSNS</span></div>
+    </div>
+    <div class="photoBtns">
+      <a id="promoXBtn" href="#" target="_blank" rel="noopener">Xに投稿する</a>
+      <button id="promoCopyBtn" type="button">文をコピー</button>
+      <button id="promoShareBtn" type="button">他のアプリでシェア</button>
+    </div>
   </div>
 </div>
 
@@ -2603,6 +2718,8 @@
     opts = opts || {};
     var res = {
       name: name, sprite: sprite, zone: zoneKey,
+      // この住民の作者。住民帳とプロフィールで表示する
+      author: typeof opts.author === "string" ? opts.author.trim().slice(0, 20) : "",
       reactionImgs: opts.reactionImgs || [],
       // リアクションスタンプごとの「スキ」（reactionImgsと同順。dateが入ったら♥済みで固定）。
       // seenは吹き出しで出会ったかどうか。まだのスタンプはランキングでも姿を見せない
@@ -2688,14 +2805,14 @@
     res.tx = p.x; res.ty = p.y; res.state = "walk";
   }
   var neeko = makeResident("ねーこちゃん", neekoSprite, "shibafu",
-    { reactionImgs: stamps, gesturesEnabled: true,
+    { author: "わたちファクトリー", reactionImgs: stamps, gesturesEnabled: true,
       purchaseUrl: "https://line.me/S/sticker/38397548/?lang=ja&utm_source=gnsh_stickerDetail",
       gestureSet: { normal: neekoGestures, rare: neekoRareGesture,
         super: neekoSuperGesture, complete: neekoCompleteGesture } });
   neeko.x = 3650; neeko.y = 6000; neeko.tx = 3650; neeko.ty = 6000;
   neeko.idleUntil = performance.now() + 2500;
   var rakopii = makeResident("ラコぴぃ", rakopiiSprite, "umi",
-    { reactionImgs: rakopiiStamps, gesturesEnabled: true, sideFacing: "right",
+    { author: "わたちファクトリー", reactionImgs: rakopiiStamps, gesturesEnabled: true, sideFacing: "right",
       purchaseUrl: "https://line.me/S/sticker/38529024/?lang=ja&utm_source=gnsh_stickerDetail",
       gestureSet: { normal: rakopiiGestures, rare: rakopiiRareGesture,
         super: rakopiiSuperGesture, complete: rakopiiCompleteGesture } });
@@ -2704,7 +2821,7 @@
   // ピヨちゃん：まちゾーン、仕草あり、リアクション4個
   // 購入URLは記事のスクショ用に一時的にねーこちゃんのスタンプを付けている（後でピヨちゃんごと消す予定）
   var piyo = makeResident("ピヨちゃん", piyoSprite, "machi",
-    { reactionImgs: piyoStamps, gesturesEnabled: true, sideFacing: "left",
+    { author: "わたちファクトリー", reactionImgs: piyoStamps, gesturesEnabled: true, sideFacing: "left",
       purchaseUrl: "https://line.me/S/sticker/38397548/",
       gestureSet: { normal: piyoGestures, rare: piyoRareGesture,
         super: piyoSuperGesture, complete: piyoCompleteGesture } });
@@ -2995,13 +3112,13 @@
     treatCountEl.textContent = String(pouch);
   }
 
-  // ステータス帳（仲良くなった住民一覧・好感度・特別な仕草の撮影の未／済）。
+  // ステータス帳（会った住民だけ。好感度・特別な仕草の撮影の未／済）。
+  // まだ会っていない住民は住民帳（renderResidentsBook）へ移した。
   // 仕草オフの住民や、その段階の画像が未登録の住民は分母に入れない
   // （発生しない仕草を「未」のまま残さないため）。
   var friendsModal = document.getElementById("friendsModal");
   function renderFriends() {
     var metList = residents.filter(function (r) { return r.met; });
-    var unmetList = residents.filter(function (r) { return !r.met; });
     function tierCapture(tier, field) {
       var eligible = residents.filter(function (r) { return hasGestureTier(r, tier); });
       var done = eligible.filter(function (r) { return r[field] > 0; }).length;
@@ -3012,10 +3129,6 @@
     var superCap = tierCapture("super", "superPhotos");
     var completeCap = tierCapture("complete", "completePhotos");
     document.getElementById("friendSummary").innerHTML =
-      '<span class="sumChip">住民 <b>' + residents.length + " / " + MAX_RESIDENTS + "</b> 人</span>" +
-      (isIslandFull()
-        ? '<span class="sumChip"><b>満員</b></span>'
-        : '<span class="sumChip">あき <b>' + (MAX_RESIDENTS - residents.length) + "</b> 人</span>") +
       '<span class="sumChip">会った <b>' + metList.length + "</b> 人</span>" +
       '<span class="sumChip">激レア撮影済 <b>' + superCap.done + " / " + superCap.total + "</b> 人</span>" +
       '<span class="sumChip">コンプリート撮影済 <b>' + completeCap.done + " / " + completeCap.total + "</b> 人</span>" +
@@ -3040,10 +3153,8 @@
       : "";
     function statusRow(res) {
       var lv = affectionLevel(res);
-      var meta = res.met
-        ? ZONES[res.zone].name + " ・ ♥" + res.suki + " ・ 写真" + res.photos + "枚" +
-          (lv >= LEVELS.length ? "" : " ・ " + LEVELS[lv].title + "までもうちょい！")
-        : ZONES[res.zone].name + " ・ まだ会ってないよ";
+      var meta = ZONES[res.zone].name + " ・ ♥" + res.suki + " ・ 写真" + res.photos + "枚" +
+        (lv >= LEVELS.length ? "" : " ・ " + LEVELS[lv].title + "までもうちょい！");
       var rareBadge, rareNote;
       if (!res.gesturesEnabled) {
         rareBadge = '<span class="rareBadge todo">仕草：登録なしです</span>';
@@ -3086,7 +3197,7 @@
       }
       var thumbSrc = res.sprite.front.src;
       return '<div class="friendRow">' +
-        '<img src="' + escapeHtml(thumbSrc) + '" alt=""' + (res.met ? "" : ' class="unmet"') + " />" +
+        '<img src="' + escapeHtml(thumbSrc) + '" alt="" />' +
         '<div class="fInfo"><div class="fName">' + escapeHtml(res.name) +
         '<span class="fTitle">' + LEVELS[lv - 1].title + "</span></div>" +
         '<div class="fHearts"><span class="fAffLabel">好感度</span>' + heartsHtml(res) + "</div>" +
@@ -3102,16 +3213,12 @@
         (b.completePhotos + b.superPhotos) - (a.completePhotos + a.superPhotos) ||
         a.name.localeCompare(b.name, "ja");
     });
-    unmetList.sort(function (a, b) { return a.name.localeCompare(b.name, "ja"); });
     document.getElementById("friendList").innerHTML =
       '<h3 class="statusSubHead">会った住民（' + metList.length + "人）</h3>" +
       (metList.length
         ? metList.map(statusRow).join("")
-        : '<div class="statusEmpty">まだいないよ。住民をタップしてみてね</div>') +
-      (unmetList.length
-        ? '<h3 class="statusSubHead">まだ会っていない住民（' + unmetList.length + "人）</h3>" +
-          unmetList.map(statusRow).join("")
-        : "");
+        : '<div class="statusEmpty">まだいないよ。住民をタップしてみてね<br />' +
+          "まだ会っていない住民は「住民帳」で見れるよ</div>");
   }
   document.getElementById("friendsBtn").addEventListener("click", function () {
     renderFriends();
@@ -3128,6 +3235,143 @@
   });
   friendsModal.addEventListener("click", function (e) {
     if (e.target === friendsModal) friendsModal.classList.remove("open");
+  });
+
+  // 住民帳（島の住民ぜんぶの名簿。作者と生息ゾーンが分かる）。
+  // まだ会っていない住民はここに載る。姿はシルエットで伏せて、
+  // 名前・作者・ゾーンだけ見せる（会いに行く楽しみを残すため）。
+  var residentsModal = document.getElementById("residentsModal");
+  function renderResidentsBook() {
+    var metList = residents.filter(function (r) { return r.met; });
+    var unmetList = residents.filter(function (r) { return !r.met; });
+    document.getElementById("residentSummary").innerHTML =
+      '<span class="sumChip">住民 <b>' + residents.length + " / " + MAX_RESIDENTS + "</b> 人</span>" +
+      (isIslandFull()
+        ? '<span class="sumChip"><b>満員</b></span>'
+        : '<span class="sumChip">あき <b>' + (MAX_RESIDENTS - residents.length) + "</b> 人</span>") +
+      '<span class="sumChip">会った <b>' + metList.length + "</b> 人</span>" +
+      '<span class="sumChip">まだ <b>' + unmetList.length + "</b> 人</span>";
+    function residentRow(res) {
+      var authorHtml = res.author
+        ? '<div class="fAuthor"><span class="fAuthorLabel">この住民の作者：</span>' +
+          escapeHtml(res.author) + "</div>"
+        : '<div class="fAuthor unregistered"><span class="fAuthorLabel">この住民の作者：</span>未登録</div>';
+      return '<div class="friendRow">' +
+        '<img src="' + escapeHtml(res.sprite.front.src) + '" alt=""' +
+          (res.met ? "" : ' class="unmet"') + " />" +
+        '<div class="fInfo"><div class="fName">' + escapeHtml(res.name) +
+        '<span class="metBadge' + (res.met ? "" : " unmet") + '">' +
+        (res.met ? "会ったよ" : "まだ会ってない") + "</span></div>" +
+        authorHtml +
+        '<div class="fMeta">' + ZONES[res.zone].name +
+          (res.met ? " ・ ♥" + res.suki + " ・ " + LEVELS[affectionLevel(res) - 1].title : "") +
+        "</div>" +
+        '<div class="fProfileRow"><button type="button" class="profileBtn" data-profile-idx="' +
+        residents.indexOf(res) + '">プロフィールを見る</button></div></div></div>';
+    }
+    function byName(a, b) { return a.name.localeCompare(b.name, "ja"); }
+    unmetList.sort(byName);
+    metList.sort(byName);
+    document.getElementById("residentList").innerHTML =
+      (unmetList.length
+        ? '<h3 class="statusSubHead">まだ会っていない住民（' + unmetList.length + "人）</h3>" +
+          unmetList.map(residentRow).join("")
+        : "") +
+      (metList.length
+        ? '<h3 class="statusSubHead">会った住民（' + metList.length + "人）</h3>" +
+          metList.map(residentRow).join("")
+        : "") +
+      (!residents.length
+        ? '<div class="statusEmpty">まだ住民がいないよ</div>' : "");
+  }
+  document.getElementById("residentsBtn").addEventListener("click", function () {
+    renderResidentsBook();
+    residentsModal.classList.add("open");
+  });
+  document.getElementById("residentsClose").addEventListener("click", function () {
+    residentsModal.classList.remove("open");
+  });
+  document.getElementById("residentList").addEventListener("click", function (e) {
+    var btn = e.target.closest ? e.target.closest("[data-profile-idx]") : null;
+    if (!btn) return;
+    var res = residents[Number(btn.getAttribute("data-profile-idx"))];
+    if (res) openProfile(res);
+  });
+  residentsModal.addEventListener("click", function (e) {
+    if (e.target === residentsModal) residentsModal.classList.remove("open");
+  });
+
+  // 島を宣伝：URL入りの定型文を編集して、X投稿・コピー・シェアできる。
+  // URLは公開先（GitHub Pages）のもの。定型文は2種類で、切り替えると
+  // その文に差し替わる（編集中の文は切り替えた時点で置き換わる）。
+  var PROMO_URL = "https://watachi-factory.github.io/stamp-island/";
+  var PROMO_TEMPLATES = {
+    visitor: "LINEスタンプのキャラたちが住む島、「みんなのスタンプアイランド」に遊びに来ませんか？\n" +
+      "島を歩き回って住民を探したり、仲良くなったり、仕草の瞬間を撮影したりできます。\n" +
+      "ぜひ遊びに来てください！\n" + PROMO_URL + "\n#みんなのスタンプアイランド #LINEスタンプ",
+    author: "うちの子が「スタンプアイランド」の住民になりました！\n" +
+      "島のどこかに住んでいるので、ぜひ探してお友達になってください。\n" +
+      "他にも可愛い住民があなたを待っています\n" + PROMO_URL + "\n#みんなのスタンプアイランド #LINEスタンプ"
+  };
+  var promoModal = document.getElementById("promoModal");
+  var promoText = document.getElementById("promoText");
+  var promoXBtn = document.getElementById("promoXBtn");
+  var promoCount = document.getElementById("promoCount");
+  function refreshPromo() {
+    promoXBtn.href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(promoText.value);
+    promoCount.textContent = promoText.value.length + "文字";
+  }
+  function setPromoTemplate(key) {
+    promoText.value = PROMO_TEMPLATES[key];
+    var visitorBtn = document.getElementById("promoTplVisitor");
+    var authorBtn = document.getElementById("promoTplAuthor");
+    visitorBtn.classList.toggle("sel", key === "visitor");
+    authorBtn.classList.toggle("sel", key === "author");
+    visitorBtn.setAttribute("aria-pressed", key === "visitor" ? "true" : "false");
+    authorBtn.setAttribute("aria-pressed", key === "author" ? "true" : "false");
+    refreshPromo();
+  }
+  document.getElementById("promoTplVisitor").addEventListener("click", function () { setPromoTemplate("visitor"); });
+  document.getElementById("promoTplAuthor").addEventListener("click", function () { setPromoTemplate("author"); });
+  promoText.addEventListener("input", refreshPromo);
+  setPromoTemplate("visitor");
+  document.getElementById("promoBtn").addEventListener("click", function () {
+    if (!promoText.value.trim()) setPromoTemplate("visitor");
+    refreshPromo();
+    promoModal.classList.add("open");
+  });
+  document.getElementById("promoClose").addEventListener("click", function () {
+    promoModal.classList.remove("open");
+  });
+  promoModal.addEventListener("click", function (e) {
+    if (e.target === promoModal) promoModal.classList.remove("open");
+  });
+  function copyPromoText(btn) {
+    function done() {
+      var label = btn.textContent;
+      btn.textContent = "コピーしたよ";
+      toast("宣伝文をコピーしたよ。noteやInstagramに貼り付けてね");
+      setTimeout(function () { btn.textContent = label; }, 1600);
+    }
+    function fallback() {
+      promoText.focus();
+      promoText.select();
+      try { document.execCommand("copy"); } catch (err) {}
+      done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(promoText.value).then(done).catch(fallback);
+    } else fallback();
+  }
+  document.getElementById("promoCopyBtn").addEventListener("click", function (e) {
+    copyPromoText(e.currentTarget);
+  });
+  document.getElementById("promoShareBtn").addEventListener("click", function (e) {
+    if (navigator.share) {
+      navigator.share({ text: promoText.value }).catch(function () {});
+    } else {
+      copyPromoText(e.currentTarget);
+    }
   });
   updateHUD();
 
@@ -4290,6 +4534,10 @@
   var regSubmitBtn = document.getElementById("regSubmit");
   var cardImportBtn = document.getElementById("cardImportBtn");
   var regName = document.getElementById("regName");
+  var regAuthor = document.getElementById("regAuthor");
+  if (regAuthor) regAuthor.addEventListener("input", function () {
+    regAuthor.classList.remove("invalid");
+  });
   var regUrl = document.getElementById("regUrl");
   var regUrlError = document.getElementById("regUrlError");
   // 購入URLはLINE STORE（https://store.line.me/…）か、
@@ -4445,9 +4693,10 @@
     document.getElementById("profileName").textContent = res.name;
     document.getElementById("profileHearts").innerHTML = heartsHtml(res);
     document.getElementById("profileTitle").textContent = LEVELS[lv - 1].title;
-    document.getElementById("profileMeta").textContent = res.met
+    document.getElementById("profileMeta").textContent = (res.met
       ? ZONES[res.zone].name + " ・ ♥" + res.suki + " ・ 写真" + res.photos + "枚"
-      : ZONES[res.zone].name + " ・ まだ会ってないよ";
+      : ZONES[res.zone].name + " ・ まだ会ってないよ") +
+      (res.author ? " ・ 作者：" + res.author : "");
     var profileBuy = document.getElementById("profileBuy");
     if (res.purchaseUrl && validPurchaseUrl(res.purchaseUrl)) {
       profileBuy.href = res.purchaseUrl;
@@ -5365,6 +5614,7 @@
 
   function resetRegForm() {
     regName.value = "新キャラさん";
+    if (regAuthor) { regAuthor.value = ""; regAuthor.classList.remove("invalid"); }
     regUrl.value = "";
     checkRegUrl();
     pendingSprites = { front: null, side: null, back: null };
@@ -5381,9 +5631,9 @@
     if (cardExportResult) cardExportResult.style.display = "none";
     setResidentType("new");
     setCardLoadStatus("", false);
-    setExportStatus("①の名前と③の正面画像があれば書き出せるよ", false);
+    setExportStatus("①の名前・作者と③の正面画像があれば書き出せるよ", false);
     if (!cardSending) {
-      setSendStatus("⑦の「新住民／既存住民」の選び方も一緒に送るよ。①の名前と③の正面画像があれば送れるよ", false);
+      setSendStatus("⑦の「新住民／既存住民」の選び方も一緒に送るよ。①の名前・作者と③の正面画像があれば送れるよ", false);
     }
   }
   // ---------- 住民登録カード（書き出し／読み込み／管理人へ送付） ----------
@@ -5474,7 +5724,7 @@
   // gestureSrcSet: { normal: [src, src], rare, super, complete }（どれも任意）
   // residentType: "new"（新住民）/ "existing"（既存住民の修正）
   // opts: { report, statusEl }（⑧から作るときは結果を⑧の直下に出す）
-  function buildCard(name, zone, url, frontSrc, sideSrc, backSrc,
+  function buildCard(name, author, zone, url, frontSrc, sideSrc, backSrc,
       gesturesEnabled, gestureSrcSet, reactionSrcs, sideFacing, residentType, opts) {
     var normalSrcs = (gestureSrcSet.normal || []).slice(0, 2);
     while (normalSrcs.length < 2) normalSrcs.push(null);
@@ -5498,8 +5748,10 @@
       var isExisting = residentType === "existing";
       return {
         format: "stamp-town-resident-card",
-        version: 5,
+        version: 6,
         name: name,
+        // この住民の作者。住民帳に表示される
+        author: typeof author === "string" ? author.trim().slice(0, 20) : "",
         // 新規登録か、既存住民の修正か。受け取った管理人が
         // 新しい住民として増やさず、既存キャラの手直しとして扱えるようにする
         residentType: isExisting ? "existing" : "new",
@@ -5714,6 +5966,17 @@
     var report = opts.report || setExportStatus;
     var retryStep = opts.retryStep || "⑦";
     var name = regName.value.trim() || "新キャラさん";
+    var author = regAuthor ? regAuthor.value.trim() : "";
+    if (!author) {
+      report("「この住民の作者」を入れてね。住民帳に表示されるよ", true);
+      toast("「この住民の作者」を入れてね", 4500);
+      if (regAuthor) {
+        regAuthor.classList.add("invalid");
+        regAuthor.scrollIntoView({ behavior: "smooth", block: "center" });
+        regAuthor.focus({ preventScroll: true });
+      }
+      return Promise.resolve(null);
+    }
     if (!pendingSprites.front) {
       report("③の正面画像を選んでね。選んだら" + retryStep + "を押してね", true);
       toast("③の正面画像を選んでね", 4500);
@@ -5735,7 +5998,7 @@
       regUrl.focus();
       return Promise.resolve(null);
     }
-    return buildCard(name, selectedZone, url,
+    return buildCard(name, author, selectedZone, url,
       pendingSprites.front,
       pendingSprites.side || pendingSprites.front,
       pendingSprites.back || pendingSprites.front,
@@ -5877,7 +6140,7 @@
   function exportResidentCard(res) {
     if (cardBusy) { toast("住民登録カードを作ってるよ。ちょっと待ってね"); return; }
     cardBusy = true;
-    buildCard(res.name, res.zone, validPurchaseUrl(res.purchaseUrl) ? res.purchaseUrl : "",
+    buildCard(res.name, res.author, res.zone, validPurchaseUrl(res.purchaseUrl) ? res.purchaseUrl : "",
       res.sprite.front.src, res.sprite.side.src, res.sprite.back.src,
       res.gesturesEnabled,
       { normal: res.gestureSet.normal.map(function (img) { return img.src; }),
@@ -5935,6 +6198,7 @@
     var images = data.images || {};
     if (!name || !isDataImage(images.front)) return null;
     var zone = ZONE_KEYS.indexOf(data.zone) >= 0 ? data.zone : "shibafu";
+    var author = typeof data.author === "string" ? data.author.trim().slice(0, 20) : "";
     var url = typeof data.purchaseUrl === "string" ? data.purchaseUrl.trim() : "";
     // LINEのスタンプ購入URL以外は捨てる（購入ボタンは出さない）
     if (!validPurchaseUrl(url)) url = "";
@@ -5957,6 +6221,7 @@
     if (isZoneFull(zone)) return "zoneFull";
     var res = makeResident(name,
       { front: loadImg(front), side: loadImg(side), back: loadImg(back) }, zone, {
+        author: author,
         reactionImgs: reactions.map(function (u) { return loadImg(u); }),
         gesturesEnabled: gesturesEnabled,
         gestureSet: {
@@ -6034,6 +6299,11 @@
     pendingReactions.forEach(revokeUrl);
 
     regName.value = name;
+    if (regAuthor) {
+      regAuthor.value = typeof data.author === "string"
+        ? data.author.trim().slice(0, 20) : "";
+      regAuthor.classList.remove("invalid");
+    }
     selectZoneCard(zone);
     regUrl.value = url;
     checkRegUrl();
@@ -6168,6 +6438,7 @@
       back: loadImg(pendingSprites.back || pendingSprites.front || PLACEHOLDER_SPRITE)
     };
     var res = makeResident(name, sprite, selectedZone, {
+      author: regAuthor ? regAuthor.value.trim() : "",
       reactionImgs: pendingReactions.map(function (u) { return loadImg(u); }),
       gesturesEnabled: pendingGesturesEnabled,
       gestureSet: {
