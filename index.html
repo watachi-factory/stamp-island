@@ -319,9 +319,14 @@
   }
   #cardSendBtn {
     width: 100%; font: inherit; font-weight: 800; font-size: 15px;
-    color: #9a9a9a; background: #e8e8e8; border: 3px solid #c9c9c9;
-    border-radius: 16px; min-height: 52px; cursor: not-allowed;
+    color: #fff; background: #e85d8a; border: 3px solid #7a5230;
+    border-radius: 16px; min-height: 52px; cursor: pointer;
+    box-shadow: 0 3px 0 rgba(90,58,32,.4);
   }
+  #cardSendBtn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(90,58,32,.4); }
+  #cardSendBtn:disabled { opacity: .65; cursor: default; }
+  #cardSendStatus.error { color: #d9607a; font-size: 13px; }
+  #cardSendStatus.success { color: #4e7d32; font-size: 13.5px; }
   #regName, .textInput {
     width: 100%; font: inherit; font-weight: 700; font-size: 16px; color: #4a3421;
     background: #fff; border: 2.5px solid #e3d3ae; border-radius: 14px;
@@ -1183,9 +1188,9 @@
       <div class="regNote" id="cardSaveStatus" role="status" aria-live="polite"></div>
       <div class="regNote">保存したカードを管理人に渡してね。内容を変えたら、もう一度⑦を押してね</div>
     </div>
-    <div class="fieldLabel">⑧ 管理人へ送付する（工事中）</div>
-    <button id="cardSendBtn" type="button" disabled aria-disabled="true">管理人へ送付する（工事中）</button>
-    <div class="regNote">いまは工事中だよ。書き出したカードを管理人に渡してね</div>
+    <div class="fieldLabel">⑧ 管理人へ送付する</div>
+    <button id="cardSendBtn" type="button">管理人へ送付する</button>
+    <div class="regNote" id="cardSendStatus" role="status" aria-live="polite">⑦の「新住民／既存住民」の選び方も一緒に送るよ。①の名前と③の正面画像があれば送れるよ</div>
 
     <div class="cardLoadBox">
       <div class="fieldLabel cardLoadTitle">保存したカードを読み込んで直す</div>
@@ -5295,11 +5300,16 @@
     setResidentType("new");
     setCardLoadStatus("", false);
     setExportStatus("①の名前と③の正面画像があれば書き出せるよ", false);
+    if (!cardSending) {
+      setSendStatus("⑦の「新住民／既存住民」の選び方も一緒に送るよ。①の名前と③の正面画像があれば送れるよ", false);
+    }
   }
-  // ---------- 住民登録カード（書き出し／読み込み） ----------
+  // ---------- 住民登録カード（書き出し／読み込み／管理人へ送付） ----------
   // 参加者がフォームを入力してカード（JSONファイル）を書き出し、管理人に送る。
+  // ⑧では同じカードをそのまま管理人の受け取り口へPOSTする。
   // 管理人が読み込むと、その住民がアイランドに引っ越してくる。画像はカードの中に
   // data URLで埋め込む（長辺512pxまで縮小）ので、ファイル1つで完結する。
+  var CARD_SUBMIT_URL = "https://stamp-island.watachi-factory.workers.dev/submit";
   var cardBusy = false;
   var cardExportBtn = document.getElementById("cardExportBtn");
   var cardExportStatus = document.getElementById("cardExportStatus");
@@ -5308,8 +5318,11 @@
   var cardSaveNote = document.getElementById("cardSaveNote");
   var cardSaveStatus = document.getElementById("cardSaveStatus");
   var cardFileNameInput = document.getElementById("cardFileNameInput");
+  var cardSendBtn = document.getElementById("cardSendBtn");
+  var cardSendStatus = document.getElementById("cardSendStatus");
   var lastCard = null, lastCardBlob = null, lastCardUrl = null;
   var cardSaving = false;
+  var cardSending = false;
   // ⑦の結果はボタン直下にも出す（トーストだけだと見落とすため）
   function setExportStatus(msg, isError) {
     if (!cardExportStatus) return;
@@ -5318,8 +5331,26 @@
   }
   function setExportBusy(busy) {
     if (!cardExportBtn) return;
-    cardExportBtn.disabled = busy;
+    // ⑧の送信中は⑦も止めて、送っている途中でカードを作り直せないようにする
+    cardExportBtn.disabled = busy || cardSending;
     cardExportBtn.textContent = busy ? "カードを作ってるよ…" : "住民登録カードを書き出す";
+    // カード作成中は⑧も止める（送信中の表示は setSendBusy が持つ）
+    if (cardSendBtn && !cardSending) cardSendBtn.disabled = busy;
+  }
+  // ⑧の送信中／成功／失敗もボタン直下に出す
+  function setSendStatus(msg, isError, isSuccess) {
+    if (!cardSendStatus) return;
+    cardSendStatus.textContent = msg;
+    cardSendStatus.classList.toggle("error", !!isError);
+    cardSendStatus.classList.toggle("success", !!isSuccess);
+  }
+  function setSendBusy(busy) {
+    cardSending = busy;
+    if (cardSendBtn) {
+      cardSendBtn.disabled = busy;
+      cardSendBtn.textContent = busy ? "送信中…" : "管理人へ送付する";
+    }
+    if (cardExportBtn) cardExportBtn.disabled = busy || cardBusy;
   }
   function validPurchaseUrl(url) {
     if (!url) return true;
@@ -5360,8 +5391,9 @@
   }
   // gestureSrcSet: { normal: [src, src], rare, super, complete }（どれも任意）
   // residentType: "new"（新住民）/ "existing"（既存住民の修正）
+  // opts: { report, statusEl }（⑧から作るときは結果を⑧の直下に出す）
   function buildCard(name, zone, url, frontSrc, sideSrc, backSrc,
-      gesturesEnabled, gestureSrcSet, reactionSrcs, sideFacing, residentType) {
+      gesturesEnabled, gestureSrcSet, reactionSrcs, sideFacing, residentType, opts) {
     var normalSrcs = (gestureSrcSet.normal || []).slice(0, 2);
     while (normalSrcs.length < 2) normalSrcs.push(null);
     function job(src) { return src ? imgToCardData(src) : Promise.resolve(null); }
@@ -5371,9 +5403,11 @@
     reactionSrcs.slice(0, 12).forEach(function (src) { jobs.push(imgToCardData(src)); });
     return Promise.all(jobs).then(function (data) {
       if (!data[0]) {
-        setExportStatus("画像を読み込めなかったよ。③の正面画像を選び直してね", true);
-        if (cardExportStatus) {
-          cardExportStatus.scrollIntoView({ behavior: "smooth", block: "center" });
+        var report = (opts && opts.report) || setExportStatus;
+        var statusEl = (opts && opts.statusEl) || cardExportStatus;
+        report("画像を読み込めなかったよ。③の正面画像を選び直してね", true);
+        if (statusEl) {
+          statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
         }
         toast("画像を読み込めなかったよ", 4500);
         return null;
@@ -5590,17 +5624,23 @@
       "ファイル名を決めて、下のボタンで保存してね", false);
     toast("カードができたよ！ファイル名を決めて保存してね", 4500);
   }
-  function collectFormCard() {
+  // ⑦と⑧で共用する入力チェック＋カード作成。
+  // opts: { report, statusEl, retryStep, busyMessage }
+  // （⑧から呼ぶときは結果を⑧の直下に出し、押し直すボタンも⑧と案内する）
+  function collectFormCard(opts) {
+    opts = opts || {};
+    var report = opts.report || setExportStatus;
+    var retryStep = opts.retryStep || "⑦";
     var name = regName.value.trim() || "新キャラさん";
     if (!pendingSprites.front) {
-      setExportStatus("③の正面画像を選んでね。選んだら⑦を押してね", true);
+      report("③の正面画像を選んでね。選んだら" + retryStep + "を押してね", true);
       toast("③の正面画像を選んでね", 4500);
       var frontBtn = document.querySelector('.slotBtn[data-slot="front"]');
       if (frontBtn) frontBtn.scrollIntoView({ behavior: "smooth", block: "center" });
       return Promise.resolve(null);
     }
     if (pendingSprites.side && !pendingSideFacing) {
-      setExportStatus("③の横の画像をもう一度選んで、向きを選んでね", true);
+      report("③の横の画像をもう一度選んで、向きを選んでね", true);
       toast("横の画像をもう一度選んで、向きを選んでね", 4500);
       var sideBtn = document.querySelector('.slotBtn[data-slot="side"]');
       if (sideBtn) sideBtn.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -5608,7 +5648,7 @@
     }
     var url = regUrl.value.trim();
     if (!checkRegUrl()) {
-      setExportStatus("⑥のURLを確認してね（LINEのスタンプ共有リンクかLINE STOREのURLだけOK）", true);
+      report("⑥のURLを確認してね（LINEのスタンプ共有リンクかLINE STOREのURLだけOK）", true);
       toast("⑥のURLを確認してね", 4500);
       regUrl.focus();
       return Promise.resolve(null);
@@ -5621,34 +5661,107 @@
       { normal: pendingGestureSet.normal.filter(Boolean),
         rare: pendingGestureSet.rare, super: pendingGestureSet.super,
         complete: pendingGestureSet.complete },
-      pendingReactions, pendingSideFacing, pendingResidentType);
+      pendingReactions, pendingSideFacing, pendingResidentType, opts);
   }
-  function withFormCard(fn) {
+  // 入力チェックを通してカードを作り、できたら fn(card) を呼ぶ。
+  // 戻り値は「fn まで進んだか」の Promise（⑧が送信ボタンを戻すのに使う）
+  function withFormCard(fn, opts) {
+    opts = opts || {};
+    var report = opts.report || setExportStatus;
     if (cardBusy) {
-      setExportStatus("カードを作ってるよ。ちょっと待ってね", false);
+      report("カードを作ってるよ。ちょっと待ってね", false);
       toast("カードを作ってるよ。ちょっと待ってね");
-      return;
+      return Promise.resolve(false);
     }
     cardBusy = true;
     setExportBusy(true);
-    setExportStatus("カードを作ってるよ…", false);
+    report(opts.busyMessage || "カードを作ってるよ…", false);
     // collectFormCard が同期的に失敗しても cardBusy が残らないようにする
-    Promise.resolve().then(collectFormCard).then(function (card) {
+    return Promise.resolve().then(function () {
+      return collectFormCard(opts);
+    }).then(function (card) {
       cardBusy = false;
       setExportBusy(false);
-      if (card) fn(card);
+      if (!card) return false;
+      return Promise.resolve(fn(card)).then(function () { return true; });
     }).catch(function () {
       cardBusy = false;
       setExportBusy(false);
-      setExportStatus("カードを作れなかったよ。もう一度⑦を押してみてね", true);
-      if (cardExportStatus) {
-        cardExportStatus.scrollIntoView({ behavior: "smooth", block: "center" });
+      report("カードを作れなかったよ。もう一度" +
+        (opts.retryStep || "⑦") + "を押してみてね", true);
+      var statusEl = opts.statusEl || cardExportStatus;
+      if (statusEl) {
+        statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
       }
       toast("カードを作れなかったよ", 4500);
+      return false;
     });
   }
   if (cardExportBtn) cardExportBtn.addEventListener("click", function () {
     withFormCard(showCardResult);
+  });
+  // ⑧ 管理人へ送付する。⑦と同じ入力チェックを通して作ったカード
+  // （residentType 入り）を、そのままJSONで管理人の受け取り口へPOSTする
+  function sendCardToAdmin(card) {
+    setSendStatus("送信中… 管理人に送ってるよ。ちょっと待ってね", false);
+    var controller = typeof AbortController !== "undefined"
+      ? new AbortController() : null;
+    // 通信が止まったまま「送信中…」で固まらないようにする
+    var timer = controller ? setTimeout(function () {
+      controller.abort();
+    }, 60000) : null;
+    var request;
+    try {
+      request = fetch(CARD_SUBMIT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(card),
+        signal: controller ? controller.signal : undefined
+      });
+    } catch (err) {
+      request = Promise.reject(err);
+    }
+    return request.then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error("submit failed: " + res.status);
+      setSendBusy(false);
+      var isExisting = card.residentType === "existing";
+      setSendStatus("管理人に届いたよ！「" + card.name + "」の" +
+        (isExisting ? "修正カード" : "カード") + "を送ったよ。" +
+        (isExisting ? "反映されるまで待っててね" : "島に引っ越してくるまで待っててね"),
+        false, true);
+      toast("管理人に届いたよ！", 4500);
+    }).catch(function () {
+      if (timer) clearTimeout(timer);
+      setSendBusy(false);
+      setSendStatus("送れなかったよ。通信を確認して、もう一度⑧を押してみてね。" +
+        "それでも送れないときは、⑦でカードを書き出して管理人に渡してね", true);
+      toast("送れなかったよ。もう一度⑧を押してみてね", 4500);
+    });
+  }
+  if (cardSendBtn) cardSendBtn.addEventListener("click", function () {
+    if (cardSending) {
+      setSendStatus("送信中… ちょっと待ってね", false);
+      return;
+    }
+    if (cardBusy) {
+      setSendStatus("いまカードを作ってるよ。終わったらもう一度⑧を押してね", false);
+      toast("カードを作ってるよ。ちょっと待ってね");
+      return;
+    }
+    setSendBusy(true);
+    withFormCard(function (card) {
+      return sendCardToAdmin(card);
+    }, {
+      report: setSendStatus,
+      statusEl: cardSendStatus,
+      retryStep: "⑧",
+      busyMessage: "送信中… 管理人に送ってるよ。ちょっと待ってね"
+    }).then(function (sent) {
+      // 入力チェックで止まったときは、ここで送信ボタンを戻す
+      // （送れた／送れなかったときは sendCardToAdmin が戻している）
+      if (!sent) setSendBusy(false);
+    });
   });
   function exportResidentCard(res) {
     if (cardBusy) { toast("カードを作ってるよ。ちょっと待ってね"); return; }
