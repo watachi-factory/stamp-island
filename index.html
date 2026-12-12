@@ -1180,22 +1180,22 @@
     <button id="cardExportBtn" type="button">住民登録カードを書き出す</button>
     <div class="regNote" id="cardExportStatus" role="status" aria-live="polite">①の名前と③の正面画像があれば書き出せるよ</div>
     <div id="cardExportResult" style="display:none">
-      <div class="cardDoneTitle" id="cardDoneTitle">カードができたよ！</div>
+      <div class="cardDoneTitle" id="cardDoneTitle">住民登録カードができたよ！</div>
       <div class="cardFileNameLabel">ファイル名</div>
       <input id="cardFileNameInput" class="textInput" type="text" autocomplete="off" aria-label="保存するファイル名" />
       <button id="cardSaveBtn" type="button">名前をつけてファイルに保存する</button>
       <div class="regNote" id="cardSaveNote">ボタンを押すと保存先を選ぶ画面が出るよ。「ファイルに保存」を選ぶと、上の名前で保存されるよ</div>
       <div class="regNote" id="cardSaveStatus" role="status" aria-live="polite"></div>
-      <div class="regNote">保存したカードを管理人に渡してね。内容を変えたら、もう一度⑦を押してね</div>
+      <div class="regNote">保存した住民登録カードを管理人に渡してね。内容を変えたら、もう一度⑦を押してね</div>
     </div>
     <div class="fieldLabel">⑧ 管理人へ送付する</div>
     <button id="cardSendBtn" type="button">管理人へ送付する</button>
     <div class="regNote" id="cardSendStatus" role="status" aria-live="polite">⑦の「新住民／既存住民」の選び方も一緒に送るよ。①の名前と③の正面画像があれば送れるよ</div>
 
     <div class="cardLoadBox">
-      <div class="fieldLabel cardLoadTitle">保存したカードを読み込んで直す</div>
-      <p class="cardLoadNote">前に保存したJSONカードを選ぶと、①〜⑥にその内容が入るよ。直したいところを変えて、もう一度⑦で書き出してね。読み込むと「既存住民（修正）」に切り替わるよ（新規のつもりなら「新住民」に戻してね）</p>
-      <button id="cardLoadBtn" type="button">JSONカードを読み込む</button>
+      <div class="fieldLabel cardLoadTitle">保存した住民登録カードを読み込んで直す</div>
+      <p class="cardLoadNote">前に保存した住民登録カードを選ぶと、①〜⑥にその内容が入るよ。直したいところを変えて、もう一度⑦で書き出してね。読み込むと「既存住民（修正）」に切り替わるよ（新規のつもりなら「新住民」に戻してね）</p>
+      <button id="cardLoadBtn" type="button">住民登録カードを読み込む</button>
       <input id="cardLoadFile" type="file" accept=".json,application/json" hidden />
       <div class="regNote" id="cardLoadStatus" role="status" aria-live="polite"></div>
     </div>
@@ -4238,7 +4238,7 @@
     newBtn.setAttribute("aria-pressed", isExisting ? "false" : "true");
     existingBtn.setAttribute("aria-pressed", isExisting ? "true" : "false");
     document.getElementById("residentTypeNote").textContent = isExisting
-      ? "もう島に住んでいるキャラの手直しだよ。カードにも「既存住民の修正」と書かれるよ"
+      ? "もう島に住んでいるキャラの手直しだよ。住民登録カードにも「既存住民の修正」と書かれるよ"
       : "はじめて登録するキャラは「新住民」のままでOKだよ";
   }
   function setResidentType(type) {
@@ -4250,7 +4250,7 @@
       lastCard = null;
       lastCardBlob = null;
       if (cardExportResult) cardExportResult.style.display = "none";
-      setExportStatus("「新住民／既存住民」を変えたよ。もう一度⑦を押してカードを作り直してね", false);
+      setExportStatus("「新住民／既存住民」を変えたよ。もう一度⑦を押して住民登録カードを作り直してね", false);
     }
   }
   document.getElementById("residentTypeNewBtn").addEventListener("click", function () {
@@ -4485,7 +4485,7 @@
         '<div class="resZoneNow">生息地：' + ZONES[res.zone].name +
         (res.met ? "　♥" + (affectionLevel(res) - 1) + " " + LEVELS[affectionLevel(res) - 1].title : "　他人") +
         "</div>" +
-        '<button type="button" class="cardExportBtn" data-card="' + idx + '">カードを書き出す</button></div>' +
+        '<button type="button" class="cardExportBtn" data-card="' + idx + '">住民登録カードを書き出す</button></div>' +
         '<div class="pills">' + pills + "</div></div>";
     }).join("");
     renderCapacity();
@@ -4530,7 +4530,7 @@
     capacityNotice.classList.toggle("full", full);
     if (full) {
       capacityNotice.innerHTML = "<b>" + residents.length + " / " + MAX_RESIDENTS +
-        "人で満員だよ</b><span>カード書き出しはできるよ</span>";
+        "人で満員だよ</b><span>住民登録カードの書き出しはできるよ</span>";
     } else {
       capacityNotice.innerHTML = "住民 <b>" + residents.length + " / " + MAX_RESIDENTS +
         "人</b>・あき <b>" + (MAX_RESIDENTS - residents.length) + "人</b><span>" +
@@ -5333,7 +5333,7 @@
     if (!cardExportBtn) return;
     // ⑧の送信中は⑦も止めて、送っている途中でカードを作り直せないようにする
     cardExportBtn.disabled = busy || cardSending;
-    cardExportBtn.textContent = busy ? "カードを作ってるよ…" : "住民登録カードを書き出す";
+    cardExportBtn.textContent = busy ? "住民登録カードを作ってるよ…" : "住民登録カードを書き出す";
     // カード作成中は⑧も止める（送信中の表示は setSendBusy が持つ）
     if (cardSendBtn && !cardSending) cardSendBtn.disabled = busy;
   }
@@ -5516,7 +5516,7 @@
       a.click();
       a.remove();
       setSaveStatus("「" + filename + "」の保存を始めたよ。ダウンロードを確認してね", false);
-      toast("カードの保存を始めたよ。ダウンロードを確認してね", 4500);
+      toast("住民登録カードの保存を始めたよ。ダウンロードを確認してね", 4500);
     } catch (err) {
       setSaveStatus("保存できなかったよ。もう一度ボタンを押してみてね", true);
       toast("保存できなかったよ。もう一度押してみてね", 4500);
@@ -5525,8 +5525,8 @@
   function saveLastCard() {
     if (cardSaving) return;
     if (!lastCard || !lastCardBlob) {
-      setSaveStatus("先に⑦を押してカードを作ってね", true);
-      setExportStatus("先に⑦を押してカードを作ってね", true);
+      setSaveStatus("先に⑦を押して住民登録カードを作ってね", true);
+      setExportStatus("先に⑦を押して住民登録カードを作ってね", true);
       if (cardExportBtn) {
         cardExportBtn.scrollIntoView({ behavior: "smooth", block: "center" });
       }
@@ -5554,7 +5554,7 @@
       }).then(function () {
         setCardSaving(false);
         setSaveStatus("「" + savedName + "」で保存できたよ。管理人に渡してね", false);
-        toast("カードを保存できたよ。管理人に渡してね", 4500);
+        toast("住民登録カードを保存できたよ。管理人に渡してね", 4500);
       }).catch(function (err) {
         setCardSaving(false);
         if (err && err.name === "AbortError") {
@@ -5580,7 +5580,7 @@
       navigator.share({ files: [file], title: filename }).then(function () {
         setCardSaving(false);
         setSaveStatus("保存できたかな？「" + filename + "」を管理人に渡してね", false);
-        toast("カードを保存したよ。管理人に渡してね", 4500);
+        toast("住民登録カードを保存したよ。管理人に渡してね", 4500);
       }).catch(function (err) {
         setCardSaving(false);
         if (err && err.name === "AbortError") {
@@ -5610,7 +5610,7 @@
     var doneTitle = document.getElementById("cardDoneTitle");
     if (doneTitle) {
       doneTitle.textContent = card.residentType === "existing"
-        ? "修正カードができたよ！" : "カードができたよ！";
+        ? "住民登録カード（修正）ができたよ！" : "住民登録カードができたよ！";
     }
     setCardSaving(false);
     setSaveStatus("", false);
@@ -5620,9 +5620,9 @@
       cardExportResult.scrollIntoView({ behavior: "smooth", block: "center" });
     }
     setExportStatus((card.residentType === "existing"
-      ? "既存住民の修正カードができたよ！" : "カードができたよ！") +
+      ? "既存住民（修正）の住民登録カードができたよ！" : "住民登録カードができたよ！") +
       "ファイル名を決めて、下のボタンで保存してね", false);
-    toast("カードができたよ！ファイル名を決めて保存してね", 4500);
+    toast("住民登録カードができたよ！ファイル名を決めて保存してね", 4500);
   }
   // ⑦と⑧で共用する入力チェック＋カード作成。
   // opts: { report, statusEl, retryStep, busyMessage }
@@ -5669,13 +5669,13 @@
     opts = opts || {};
     var report = opts.report || setExportStatus;
     if (cardBusy) {
-      report("カードを作ってるよ。ちょっと待ってね", false);
-      toast("カードを作ってるよ。ちょっと待ってね");
+      report("住民登録カードを作ってるよ。ちょっと待ってね", false);
+      toast("住民登録カードを作ってるよ。ちょっと待ってね");
       return Promise.resolve(false);
     }
     cardBusy = true;
     setExportBusy(true);
-    report(opts.busyMessage || "カードを作ってるよ…", false);
+    report(opts.busyMessage || "住民登録カードを作ってるよ…", false);
     // collectFormCard が同期的に失敗しても cardBusy が残らないようにする
     return Promise.resolve().then(function () {
       return collectFormCard(opts);
@@ -5687,13 +5687,13 @@
     }).catch(function () {
       cardBusy = false;
       setExportBusy(false);
-      report("カードを作れなかったよ。もう一度" +
+      report("住民登録カードを作れなかったよ。もう一度" +
         (opts.retryStep || "⑦") + "を押してみてね", true);
       var statusEl = opts.statusEl || cardExportStatus;
       if (statusEl) {
         statusEl.scrollIntoView({ behavior: "smooth", block: "center" });
       }
-      toast("カードを作れなかったよ", 4500);
+      toast("住民登録カードを作れなかったよ", 4500);
       return false;
     });
   }
@@ -5727,7 +5727,7 @@
       setSendBusy(false);
       var isExisting = card.residentType === "existing";
       setSendStatus("管理人に届いたよ！「" + card.name + "」の" +
-        (isExisting ? "修正カード" : "カード") + "を送ったよ。" +
+        (isExisting ? "住民登録カード（修正）" : "住民登録カード") + "を送ったよ。" +
         (isExisting ? "反映されるまで待っててね" : "島に引っ越してくるまで待っててね"),
         false, true);
       toast("管理人に届いたよ！", 4500);
@@ -5735,7 +5735,7 @@
       if (timer) clearTimeout(timer);
       setSendBusy(false);
       setSendStatus("送れなかったよ。通信を確認して、もう一度⑧を押してみてね。" +
-        "それでも送れないときは、⑦でカードを書き出して管理人に渡してね", true);
+        "それでも送れないときは、⑦で住民登録カードを書き出して管理人に渡してね", true);
       toast("送れなかったよ。もう一度⑧を押してみてね", 4500);
     });
   }
@@ -5745,8 +5745,8 @@
       return;
     }
     if (cardBusy) {
-      setSendStatus("いまカードを作ってるよ。終わったらもう一度⑧を押してね", false);
-      toast("カードを作ってるよ。ちょっと待ってね");
+      setSendStatus("いま住民登録カードを作ってるよ。終わったらもう一度⑧を押してね", false);
+      toast("住民登録カードを作ってるよ。ちょっと待ってね");
       return;
     }
     setSendBusy(true);
@@ -5764,7 +5764,7 @@
     });
   });
   function exportResidentCard(res) {
-    if (cardBusy) { toast("カードを作ってるよ。ちょっと待ってね"); return; }
+    if (cardBusy) { toast("住民登録カードを作ってるよ。ちょっと待ってね"); return; }
     cardBusy = true;
     buildCard(res.name, res.zone, validPurchaseUrl(res.purchaseUrl) ? res.purchaseUrl : "",
       res.sprite.front.src, res.sprite.side.src, res.sprite.back.src,
@@ -5782,8 +5782,8 @@
       if (card) showCardResult(card);
     }).catch(function () {
       cardBusy = false;
-      setExportStatus("カードを作れなかったよ。もう一度試してみてね", true);
-      toast("カードを作れなかったよ");
+      setExportStatus("住民登録カードを作れなかったよ。もう一度試してみてね", true);
+      toast("住民登録カードを作れなかったよ");
     });
   }
 
@@ -5869,7 +5869,7 @@
     if (dup) notes.push(dup + "人はもう住んでるよ");
     if (zoneFull) notes.push(zoneFull + "人は生息地が満員だよ");
     if (full) notes.push(full + "人は満員で入れなかったよ");
-    if (bad) notes.push(bad + "件はカードを確認してね");
+    if (bad) notes.push(bad + "件は住民登録カードを確認してね");
     if (added.length === 1 && !notes.length) {
       toast(added[0].name + "が" + ZONES[added[0].zone].name + "に引っ越してきたよ");
     } else if (added.length) {
@@ -5878,7 +5878,7 @@
     } else if (notes.length) {
       toast(notes.join("・"));
     } else {
-      toast("カードを確認してね");
+      toast("住民登録カードを確認してね");
     }
   }
   // ---------- 保存したカードをフォームに読み込んで直す ----------
@@ -5951,13 +5951,13 @@
     lastCardBlob = null;
     if (cardExportResult) cardExportResult.style.display = "none";
     setResidentType("existing");
-    setExportStatus("読み込んだ内容を直したら、⑦を押してカードを作り直してね", false);
+    setExportStatus("読み込んだ内容を直したら、⑦を押して住民登録カードを作り直してね", false);
     return name;
   }
   if (cardLoadBtn && cardLoadFile) {
     cardLoadBtn.addEventListener("click", function () {
       if (cardBusy) {
-        setCardLoadStatus("カードを作ってるよ。ちょっと待ってね", false);
+        setCardLoadStatus("住民登録カードを作ってるよ。ちょっと待ってね", false);
         return;
       }
       cardLoadFile.click();
@@ -5968,22 +5968,22 @@
       if (!file) return;
       // 画像入りのカードでも普通は数MB。大きすぎるファイルは先に止める
       if (file.size > 32 * 1024 * 1024) {
-        setCardLoadStatus("ファイルが大きすぎるよ。保存したJSONカードを選んでね（いまの入力はそのまま残ってるよ）", true);
-        toast("カードを読み込めなかったよ", 4500);
+        setCardLoadStatus("ファイルが大きすぎるよ。保存した住民登録カードを選んでね（いまの入力はそのまま残ってるよ）", true);
+        toast("住民登録カードを読み込めなかったよ", 4500);
         return;
       }
-      setCardLoadStatus("カードを読み込んでるよ…", false);
+      setCardLoadStatus("住民登録カードを読み込んでるよ…", false);
       var reader = new FileReader();
       reader.onload = function () {
         var name = false;
         try { name = applyCardToForm(JSON.parse(reader.result)); }
         catch (err) { name = false; }
         if (!name) {
-          setCardLoadStatus("カードを読み込めなかったよ。保存したJSONカードを選んでね（いまの入力はそのまま残ってるよ）", true);
-          toast("カードを読み込めなかったよ", 4500);
+          setCardLoadStatus("住民登録カードを読み込めなかったよ。保存した住民登録カードを選んでね（いまの入力はそのまま残ってるよ）", true);
+          toast("住民登録カードを読み込めなかったよ", 4500);
           return;
         }
-        setCardLoadStatus("「" + name + "」のカードを読み込んだよ。①〜⑥を直して、⑦で書き出してね（「既存住民（修正）」に切り替えたよ）", false);
+        setCardLoadStatus("「" + name + "」の住民登録カードを読み込んだよ。①〜⑥を直して、⑦で書き出してね（「既存住民（修正）」に切り替えたよ）", false);
         toast("「" + name + "」を読み込んだよ。直したいところを変えてね", 4500);
         // 直す場所は上にあるので、フォームの先頭へ戻す
         var card = regModal.querySelector(".card");
@@ -5994,8 +5994,8 @@
         }
       };
       reader.onerror = function () {
-        setCardLoadStatus("カードを読み込めなかったよ。もう一度選んでみてね（いまの入力はそのまま残ってるよ）", true);
-        toast("カードを読み込めなかったよ", 4500);
+        setCardLoadStatus("住民登録カードを読み込めなかったよ。もう一度選んでみてね（いまの入力はそのまま残ってるよ）", true);
+        toast("住民登録カードを読み込めなかったよ", 4500);
       };
       reader.readAsText(file);
     });
@@ -6034,7 +6034,7 @@
 
   if (regSubmitBtn) regSubmitBtn.addEventListener("click", function () {
     if (isIslandFull()) {
-      toast("満員だよ。カード書き出しはできるよ");
+      toast("満員だよ。住民登録カードの書き出しはできるよ");
       renderCapacity();
       return;
     }
