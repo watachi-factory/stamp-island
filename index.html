@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
-<title>みんなのスタンプアイランド</title>
+<title>みんなのスタンプアイランド ※テスト版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
@@ -382,6 +382,33 @@
   .testNotice .testTitle { font-weight: 800; font-size: 16px; line-height: 1.35; }
   .testNotice p { margin: 5px 0 0; font-size: 12.5px; font-weight: 700; color: #8a6a4a; line-height: 1.65; }
   .testNotice b { color: #d9607a; }
+  .sendNotice { text-align: left; }
+  .sendNotice .testTitle { text-align: center; }
+  .sendNotice ul {
+    margin: 8px 0 0; padding-left: 1.3em;
+    font-size: 12.5px; font-weight: 700; color: #6b4a2a; line-height: 1.65;
+  }
+  .sendNotice li + li { margin-top: 5px; }
+  .sendNotice li::marker { color: #d9607a; }
+  /* 住民登録画面の一番下に常時出す注意書き */
+  .regNoticeBottom { margin-top: 22px; margin-bottom: 0; }
+  /* ⑧を押したときの同意シート。住民登録画面（z-index:30）より前に出す */
+  #sendConfirmModal { z-index: 46; }
+  #sendConfirmModal .testNotice { margin-bottom: 0; }
+  .sendConfirmIntro {
+    font-size: 12.5px; font-weight: 700; color: #8a6a4a;
+    line-height: 1.6; text-align: center; margin: 0 0 12px;
+  }
+  .sendConfirmBtns { display: grid; grid-template-columns: 1fr 1.5fr; gap: 9px; margin-top: 14px; }
+  .sendConfirmBtns button {
+    font: inherit; font-weight: 800; font-size: 15px; min-height: 54px;
+    border-radius: 16px; border: 3px solid #7a5230; cursor: pointer;
+    box-shadow: 0 3px 0 rgba(90,58,32,.4); padding: 6px 4px;
+  }
+  #sendConfirmCancel { background: #fff; color: #8a6a4a; border-color: #e3d3ae; }
+  #sendConfirmAgree { background: #e85d8a; color: #fff; }
+  .sendConfirmBtns button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(90,58,32,.4); }
+  @media (max-width: 380px) { .sendConfirmBtns { grid-template-columns: 1fr; } }
 
   /* ---- resident card export / import ---- */
   #cardImportBtn, #cardExportBtn, #cardLoadBtn {
@@ -945,6 +972,7 @@
 <div class="chip" id="mission">
   <div class="goal">住民を探して仲良くなろう</div>
   <div class="sub">住民 <b id="residentCount">3</b>/<span id="residentCap">100</span>人 ・ 友達 <b id="friendCount">0</b>人 ・ おやつ <b id="treatCount">0</b>個</div>
+  <div class="testSub"><span class="testBadge">※テスト版</span><span>住民募集中</span></div>
 </div>
 
 <div class="chip" id="minimapWrap">
@@ -1018,7 +1046,7 @@
 
 <div class="modal" id="regModal" role="dialog" aria-modal="true" aria-label="住民登録">
   <div class="card">
-    <h2>住民登録</h2>
+    <h2>住民登録 ※テスト版</h2>
     <div class="capacityNotice" id="capacityNotice" role="status"></div>
     <div class="fieldLabel">① 名前を教えてね</div>
     <input id="regName" type="text" maxlength="12" value="新キャラさん" placeholder="新キャラさん" autocomplete="off" />
@@ -1189,6 +1217,7 @@
       <div class="regNote">保存した住民登録カードを管理人に渡してね。内容を変えたら、もう一度⑦を押してね</div>
     </div>
     <div class="fieldLabel">⑧ 管理人へ送付する</div>
+    <div class="regNote" style="margin:0 0 9px">押すと注意書きの確認シートが出るよ。同意したら管理人に送られるよ（注意書きはこの画面の一番下にもあるよ）</div>
     <button id="cardSendBtn" type="button">管理人へ送付する</button>
     <div class="regNote" id="cardSendStatus" role="status" aria-live="polite">⑦の「新住民／既存住民」の選び方も一緒に送るよ。①の名前と③の正面画像があれば送れるよ</div>
 
@@ -1200,7 +1229,47 @@
       <div class="regNote" id="cardLoadStatus" role="status" aria-live="polite"></div>
     </div>
 
+    <div class="testNotice sendNotice regNoticeBottom">
+      <div class="testTitle">※テスト版・住民登録の注意書き</div>
+      <ul>
+        <li>登録できるのは、<b>自分が権利を持っているキャラクター</b>だけです。</li>
+        <li>管理人が許可したキャラクターだけを住民として登録します。</li>
+        <li>キャラクターの<b>全体が描かれた絵</b>が望ましいです。スタンプから切り取った上半身だけが歩いているような絵は、登録できない可能性が高くなります。</li>
+        <li>購入URLには、<b>LINE公式のページ</b>（LINE STORE／スタンプ共有リンク）だけ使えます。</li>
+        <li>登録できない場合も、基本的にお知らせはしません。</li>
+        <li>テスト版のため、住民として登録されたあとでも、<b>予告なく島からいなくなる</b>可能性があります。</li>
+        <li>ランキングはテスト版のため、まだ機能していません。</li>
+        <li>居住期間や料金は未定です。<b>テスト版の間は無料</b>です。</li>
+        <li>好感度などの記録は、使っている<b>端末の中だけ</b>に保存されます。</li>
+      </ul>
+    </div>
+
     <button id="regClose" type="button">閉じる</button>
+  </div>
+</div>
+
+<div class="modal" id="sendConfirmModal" role="dialog" aria-modal="true" aria-labelledby="sendConfirmTitle">
+  <div class="card">
+    <h2 id="sendConfirmTitle">送る前の注意書き</h2>
+    <p class="sendConfirmIntro">下の内容を確認してね。同意すると、住民登録カードが管理人に送られるよ。</p>
+    <div class="testNotice sendNotice">
+      <div class="testTitle">※テスト版・住民登録の注意書き</div>
+      <ul>
+        <li>登録できるのは、<b>自分が権利を持っているキャラクター</b>だけです。</li>
+        <li>管理人が許可したキャラクターだけを住民として登録します。</li>
+        <li>キャラクターの<b>全体が描かれた絵</b>が望ましいです。スタンプから切り取った上半身だけが歩いているような絵は、登録できない可能性が高くなります。</li>
+        <li>購入URLには、<b>LINE公式のページ</b>（LINE STORE／スタンプ共有リンク）だけ使えます。</li>
+        <li>登録できない場合も、基本的にお知らせはしません。</li>
+        <li>テスト版のため、住民として登録されたあとでも、<b>予告なく島からいなくなる</b>可能性があります。</li>
+        <li>ランキングはテスト版のため、まだ機能していません。</li>
+        <li>居住期間や料金は未定です。<b>テスト版の間は無料</b>です。</li>
+        <li>好感度などの記録は、使っている<b>端末の中だけ</b>に保存されます。</li>
+      </ul>
+    </div>
+    <div class="sendConfirmBtns">
+      <button id="sendConfirmCancel" type="button">やめる</button>
+      <button id="sendConfirmAgree" type="button">同意して送付する</button>
+    </div>
   </div>
 </div>
 
@@ -1256,6 +1325,10 @@
     <div class="rankHead">
       <div class="rankTitle">♥ 人気ランキング ♥</div>
       <div class="rankSub" id="rankDate"></div>
+    </div>
+    <div class="testNotice">
+      <div class="testTitle">※テスト版</div>
+      <p>ランキングはテスト版のため、<b>機能していません</b>。</p>
     </div>
     <div class="rankTabs" role="tablist" aria-label="ランキングの切り替え">
       <button class="rankTab sel" id="rankTabResident" type="button" role="tab" aria-selected="true">住民ランキング</button>
@@ -2440,6 +2513,15 @@
     g.fillText("スタンプアイランド", x, y - 62);
     g.fillStyle = "#f2a7bb";
     g.beginPath(); g.arc(x - 150, y - 132, 9, 0, 6.29); g.arc(x + 150, y - 132, 9, 0, 6.29); g.fill();
+    // ※テスト版のステッカー（看板の右上に斜めに貼る）
+    g.save();
+    g.translate(x + 140, y - 184); g.rotate(-0.07);
+    g.fillStyle = "#ffe89a"; g.strokeStyle = "#d9930d"; g.lineWidth = 4;
+    roundRectPath(g, -80, -23, 160, 46, 23); g.fill(); g.stroke();
+    g.fillStyle = "#7a5200"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = "800 27px 'M PLUS Rounded 1c', sans-serif";
+    g.fillText("※テスト版", 0, 1);
+    g.restore();
   }
   // 人気ランキングの掲示板（広場の東側）。上位3人をその場でも見せて、
   // タップすると全員のランキングが開く。
@@ -5739,7 +5821,15 @@
       toast("送れなかったよ。もう一度⑧を押してみてね", 4500);
     });
   }
-  if (cardSendBtn) cardSendBtn.addEventListener("click", function () {
+  // ⑧を押すと、まず注意書きの確認シートを出す。
+  // 「同意して送付する」を押したときだけ、実際に送る
+  var sendConfirmModal = document.getElementById("sendConfirmModal");
+  var sendConfirmAgree = document.getElementById("sendConfirmAgree");
+  var sendConfirmCancel = document.getElementById("sendConfirmCancel");
+  function closeSendConfirm() {
+    if (sendConfirmModal) sendConfirmModal.classList.remove("open");
+  }
+  function startSendCard() {
     if (cardSending) {
       setSendStatus("送信中… ちょっと待ってね", false);
       return;
@@ -5762,6 +5852,27 @@
       // （送れた／送れなかったときは sendCardToAdmin が戻している）
       if (!sent) setSendBusy(false);
     });
+  }
+  if (cardSendBtn) cardSendBtn.addEventListener("click", function () {
+    if (cardSending || cardBusy || !sendConfirmModal) {
+      startSendCard();
+      return;
+    }
+    sendConfirmModal.classList.add("open");
+    var sheet = sendConfirmModal.querySelector(".card");
+    if (sheet) sheet.scrollTop = 0;
+    if (sendConfirmCancel) sendConfirmCancel.focus();
+  });
+  if (sendConfirmAgree) sendConfirmAgree.addEventListener("click", function () {
+    closeSendConfirm();
+    startSendCard();
+  });
+  if (sendConfirmCancel) sendConfirmCancel.addEventListener("click", function () {
+    closeSendConfirm();
+    setSendStatus("送付をやめたよ。内容を確認して、よければもう一度⑧を押してね", false);
+  });
+  if (sendConfirmModal) sendConfirmModal.addEventListener("click", function (e) {
+    if (e.target === sendConfirmModal) closeSendConfirm();
   });
   function exportResidentCard(res) {
     if (cardBusy) { toast("住民登録カードを作ってるよ。ちょっと待ってね"); return; }
