@@ -109,38 +109,56 @@
   }
   #friendsBtn .heart { color: #d9930d; }
   #residentsBtn .heart { color: #4e7d32; }
-  /* お知らせ：左下メニューの横いっぱい行。ベルのアイコンは文字の左 */
-  #newsBtn { background: #d8f2fb; position: relative; grid-column: 1 / -1; }
-  .newsBell {
-    display: inline-flex; margin-right: 5px; line-height: 0; vertical-align: -5px;
+  /* お知らせ：メニューには置かず、画面上部にたまに現れて文字が流れるティッカー。
+     上のチップ（目標・ミニマップ）の下に出し、タップは通すので島の操作を邪魔しない */
+  #newsTicker {
+    position: fixed; z-index: 6; left: 50%;
+    top: calc(env(safe-area-inset-top, 0px) + 112px);
+    transform: translate(-50%, -10px);
+    width: min(92vw, 540px); height: 38px;
+    display: flex; align-items: stretch; overflow: hidden;
+    background: rgba(255,251,240,.96);
+    border: 2.5px solid #7a5230; border-radius: 999px;
+    box-shadow: 0 3px 0 rgba(90,58,32,.35);
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .35s, transform .35s, visibility 0s linear .35s;
   }
-  .newsBell svg { width: 21px; height: 21px; display: block; overflow: visible; }
-  #newsModal h2 .newsBell { margin-right: 7px; vertical-align: -6px; }
-  #newsModal h2 .newsBell svg { width: 27px; height: 27px; }
-  /* 新しいお知らせがある印。ランキングの「工事中」札と同じ貼り方でピンク */
-  .newsBadge {
-    position: absolute; top: -10px; right: -6px; z-index: 1;
-    transform: rotate(7deg);
-    background: #e85d8a; color: #fff;
-    border: 2px solid #7a5230; border-radius: 6px;
-    padding: 1px 7px 2px;
-    font-size: 11px; font-weight: 800; letter-spacing: .08em; line-height: 1.35;
-    box-shadow: 0 2px 0 rgba(90,58,32,.4);
-    pointer-events: none;
+  #newsTicker.show {
+    opacity: 1; visibility: visible; transform: translate(-50%, 0);
+    transition: opacity .35s, transform .35s, visibility 0s;
   }
-  /* お知らせ一覧：新しい順。いちばん新しい1件だけピンクの枠で目立たせる */
-  .newsList { display: grid; gap: 9px; }
-  .newsItem {
-    background: #fff; border: 2.5px solid #e3d3ae; border-radius: 16px;
-    padding: 11px 13px 12px;
+  .newsTickerLabel {
+    flex: none; display: flex; align-items: center; gap: 4px;
+    padding: 0 11px 0 12px;
+    background: #d8f2fb; border-right: 2px solid #bfe6f2;
+    color: #2f7d99; font-size: 12.5px; font-weight: 800; white-space: nowrap;
   }
-  .newsItem:first-child { border-color: #f2a7bb; background: #fff8fa; }
-  .newsDate {
-    display: inline-block; background: #d8f2fb; color: #2f7d99;
-    border: 2px solid #5db9d6; border-radius: 999px;
-    padding: 0 9px; font-size: 11.5px; font-weight: 800; line-height: 1.7;
+  .newsBell { display: inline-flex; line-height: 0; }
+  .newsBell svg { width: 19px; height: 19px; display: block; overflow: visible; }
+  .newsTickerViewport {
+    position: relative; flex: 1; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
   }
-  .newsText { margin-top: 7px; font-size: 14.5px; font-weight: 800; line-height: 1.65; }
+  #newsTickerText {
+    position: absolute; left: 0; top: 50%;
+    transform: translate(0, -50%);
+    white-space: nowrap; font-size: 13.5px; font-weight: 800; color: #4a3421;
+    will-change: transform;
+  }
+  /* 動きを減らす設定では流さず、折り返してそのまま読める形で出す */
+  #newsTicker.static { height: auto; min-height: 38px; }
+  #newsTicker.static .newsTickerViewport {
+    -webkit-mask-image: none; mask-image: none;
+    display: flex; align-items: center;
+  }
+  #newsTicker.static #newsTickerText {
+    position: static; transform: none; white-space: normal;
+    line-height: 1.45; padding: 7px 12px;
+  }
+  @media (max-width: 480px) {
+    #newsTicker { top: calc(env(safe-area-inset-top, 0px) + 104px); width: 94vw; }
+  }
   /* 宣伝ボタンは目立ってかわいく：ピンク〜黄色のまるいピル型＋メガホンがぷるぷる */
   #promoBtn {
     grid-column: 1 / -1; border-radius: 999px;
@@ -1295,13 +1313,18 @@
   <div class="cap" id="zoneCap">いま：<b>まち</b></div>
 </div>
 
+<!-- 島のお知らせティッカー。たまに上部に現れて文字が流れ、消える -->
+<div id="newsTicker" aria-hidden="true">
+  <span class="newsTickerLabel"><span class="newsBell"><svg viewBox="0 0 48 48" focusable="false"><path d="M7 18 C5.5 22 5.5 26 7 30 M41 18 C42.5 22 42.5 26 41 30" fill="none" stroke="#5db9d6" stroke-width="2.8" stroke-linecap="round"/><path d="M14 36 C14 27 15.5 14 24 11 C32.5 14 34 27 34 36 L37.5 39.5 L10.5 39.5 Z" fill="#ffe89a" stroke="#7a5230" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="8.5" r="3.4" fill="#ffd9e2" stroke="#7a5230" stroke-width="2.6"/><path d="M19.5 43.5 C20.5 46 27.5 46 28.5 43.5" fill="none" stroke="#d9607a" stroke-width="3.2" stroke-linecap="round"/></svg></span>お知らせ</span>
+  <span class="newsTickerViewport" id="newsTickerViewport"><span id="newsTickerText"></span></span>
+</div>
+
 
 <div id="tools">
   <button class="toolBtn" id="regBtn" type="button">住民登録</button>
   <button class="toolBtn" id="friendsBtn" type="button"><span class="heart">✦</span> ステータス帳</button>
   <button class="toolBtn" id="residentsBtn" type="button"><span class="heart">✎</span> 住民帳</button>
   <button class="toolBtn" id="rankingBtn" type="button" aria-label="ランキング（工事中）"><span class="constructionBadge" aria-hidden="true">工事中</span><span class="heart">♥</span> ランキング</button>
-  <button class="toolBtn" id="newsBtn" type="button" aria-label="島のお知らせを見る"><span class="newsBadge" aria-hidden="true">NEW</span><span class="newsBell" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M7 18 C5.5 22 5.5 26 7 30 M41 18 C42.5 22 42.5 26 41 30" fill="none" stroke="#5db9d6" stroke-width="2.8" stroke-linecap="round"/><path d="M14 36 C14 27 15.5 14 24 11 C32.5 14 34 27 34 36 L37.5 39.5 L10.5 39.5 Z" fill="#ffe89a" stroke="#7a5230" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="8.5" r="3.4" fill="#ffd9e2" stroke="#7a5230" stroke-width="2.6"/><path d="M19.5 43.5 C20.5 46 27.5 46 28.5 43.5" fill="none" stroke="#d9607a" stroke-width="3.2" stroke-linecap="round"/></svg></span>お知らせ</button>
   <button class="toolBtn" id="promoBtn" type="button"><span class="promoMega" aria-hidden="true"><svg viewBox="0 0 60 44" aria-hidden="true" focusable="false"><path d="M50.5 11.5 Q54.5 19 50.3 26.8" fill="none" stroke="#e85d8a" stroke-width="2.7" stroke-linecap="round"/><path d="M55 7.2 Q60.5 19 54.8 31" fill="none" stroke="#f2a7bb" stroke-width="2.7" stroke-linecap="round"/><path d="M18.6 23.8 L21.2 36.4 C21.5 38.9 25.9 38.8 25.7 36.1 L24.4 25.6 C22.6 24.6 20.4 24 18.6 23.8 Z" fill="#ffe89a" stroke="#7a5230" stroke-width="2.8" stroke-linejoin="round"/><path d="M14.2 15.6 C23.5 11.4 33.5 7.8 41.8 6.1 L42.6 31.9 C34.2 30.6 23.8 27.2 14.1 23.6 C12.9 21.1 13 18.1 14.2 15.6 Z" fill="#fffbf0" stroke="#7a5230" stroke-width="2.8" stroke-linejoin="round"/><path d="M33.8 10.6 C35.2 16.2 35.1 22 33.7 27.6" fill="none" stroke="#f2a7bb" stroke-width="4.6" stroke-linecap="round"/><ellipse cx="42.4" cy="19" rx="4.7" ry="12.9" fill="#ffd9e2" stroke="#7a5230" stroke-width="2.8" transform="rotate(2 42.4 19)"/><ellipse cx="42.9" cy="19" rx="2" ry="8.2" fill="#efa9bc" transform="rotate(2 42.9 19)"/><rect x="4.6" y="15.4" width="9.6" height="8.4" rx="3.6" fill="#ffe89a" stroke="#7a5230" stroke-width="2.8" transform="rotate(-3 9.4 19.6)"/></svg></span>島を宣伝</button>
   <div class="zoomRow">
     <button class="toolBtn" id="zoomOut" type="button" aria-label="ズームアウト">−</button>
@@ -1780,13 +1803,6 @@
   </div>
 </div>
 
-<div class="modal" id="newsModal" role="dialog" aria-modal="true" aria-label="島のお知らせ">
-  <div class="card">
-    <h2><span class="newsBell" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M7 18 C5.5 22 5.5 26 7 30 M41 18 C42.5 22 42.5 26 41 30" fill="none" stroke="#5db9d6" stroke-width="2.8" stroke-linecap="round"/><path d="M14 36 C14 27 15.5 14 24 11 C32.5 14 34 27 34 36 L37.5 39.5 L10.5 39.5 Z" fill="#ffe89a" stroke="#7a5230" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="8.5" r="3.4" fill="#ffd9e2" stroke="#7a5230" stroke-width="2.6"/><path d="M19.5 43.5 C20.5 46 27.5 46 28.5 43.5" fill="none" stroke="#d9607a" stroke-width="3.2" stroke-linecap="round"/></svg></span>お知らせ</h2>
-    <div class="newsList" id="newsList"></div>
-    <button id="newsClose" type="button" style="width:100%;margin-top:10px;font:inherit;font-weight:800;font-size:14px;color:#8a6a4a;background:transparent;border:none;cursor:pointer;min-height:44px">閉じる</button>
-  </div>
-</div>
 
 <div class="modal" id="promoModal" role="dialog" aria-modal="true" aria-label="島を宣伝する">
   <div class="card">
@@ -5707,33 +5723,64 @@
     if (e.target === residentsModal) residentsModal.classList.remove("open");
   });
 
-  // 島のお知らせログ。新しいお知らせはこの配列の先頭に足していく
-  // （表示は配列の順＝新しい順。日付は "2026-12-14" の形で書く）。
+  // 島のお知らせ。新しいお知らせはこの配列の先頭に足していく
+  // （配列の順＝新しい順に、ティッカーで1件ずつ流れる。日付は "2026-12-14" の形で書く）。
   var ISLAND_NEWS = [
     { date: "2026-12-14",
       text: "ポンコツ丸が新たに島の住民となりました。気に入ってくれるといいな。" }
   ];
-  var newsModal = document.getElementById("newsModal");
-  function renderNews() {
-    document.getElementById("newsList").innerHTML = ISLAND_NEWS.map(function (n) {
-      var p = String(n.date || "").split("-");
-      var dateLabel = p.length === 3
-        ? Number(p[0]) + "年" + Number(p[1]) + "月" + Number(p[2]) + "日"
-        : String(n.date || "");
-      return '<div class="newsItem"><span class="newsDate">' + escapeHtml(dateLabel) +
-        '</span><div class="newsText">' + escapeHtml(n.text) + "</div></div>";
-    }).join("");
+  // お知らせティッカー：画面上部にたまに現れて、文字が右から左へ流れて消える。
+  // 常時表示で画面を塞がないよう、消えてから次まで40秒ほど空ける。
+  // ほかの画面（モーダル・トースト・お手紙のお知らせ）が出ている間は重ねず、少し待ってから出す。
+  var newsTicker = document.getElementById("newsTicker");
+  var newsTickerViewport = document.getElementById("newsTickerViewport");
+  var newsTickerText = document.getElementById("newsTickerText");
+  var newsTickerIndex = 0;
+  var newsTickerTimer = 0;
+  var newsTickerAnim = null;
+  var newsTickerReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function scheduleNewsTicker(delay) {
+    clearTimeout(newsTickerTimer);
+    newsTickerTimer = setTimeout(showNewsTicker, delay);
   }
-  document.getElementById("newsBtn").addEventListener("click", function () {
-    renderNews();
-    newsModal.classList.add("open");
-  });
-  document.getElementById("newsClose").addEventListener("click", function () {
-    newsModal.classList.remove("open");
-  });
-  newsModal.addEventListener("click", function (e) {
-    if (e.target === newsModal) newsModal.classList.remove("open");
-  });
+  function hideNewsTicker() {
+    newsTicker.classList.remove("show");
+    scheduleNewsTicker(40000);
+  }
+  function showNewsTicker() {
+    if (!ISLAND_NEWS.length) return;
+    if (document.hidden ||
+        document.querySelector(".modal.open") ||
+        document.getElementById("toast").classList.contains("show") ||
+        document.getElementById("letterNotice").classList.contains("show")) {
+      scheduleNewsTicker(6000);
+      return;
+    }
+    var item = ISLAND_NEWS[newsTickerIndex % ISLAND_NEWS.length];
+    newsTickerIndex++;
+    newsTickerText.textContent = item.text;
+    var still = newsTickerReduced.matches || !newsTickerText.animate;
+    newsTicker.classList.toggle("static", still);
+    newsTicker.classList.add("show");
+    if (still) {
+      // 流さずにそのまま読める形で数秒出して消す
+      clearTimeout(newsTickerTimer);
+      newsTickerTimer = setTimeout(hideNewsTicker, 7000);
+      return;
+    }
+    var viewportWidth = newsTickerViewport.clientWidth;
+    var textWidth = newsTickerText.offsetWidth;
+    // 右端から入って左端へ抜けるまで。速さは一定にして、長さで時間を決める
+    var duration = Math.max(6500, Math.min(11500, (viewportWidth + textWidth) / 78 * 1000));
+    if (newsTickerAnim) newsTickerAnim.cancel();
+    newsTickerAnim = newsTickerText.animate([
+      { transform: "translate(" + viewportWidth + "px, -50%)" },
+      { transform: "translate(" + (-textWidth) + "px, -50%)" }
+    ], { duration: duration, easing: "linear", fill: "forwards" });
+    newsTickerAnim.onfinish = hideNewsTicker;
+  }
+  // 最初は説明カードを読み終わる頃を見計らって、少し経ってから
+  scheduleNewsTicker(20000);
 
   // 島を宣伝：URL入りの定型文を編集して、X投稿・コピー・シェアできる。
   // URLは公開先（GitHub Pages）のもの。定型文は2種類で、切り替えると
