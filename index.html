@@ -1832,6 +1832,29 @@
   // いま吹き出しに出ているスタンプ（真上のハートの対象）
   var bubbleSukiRes = null, bubbleSukiIdx = -1;
 
+  // 訪問者カウンター：起動時に1回だけ、端末IDを管理人の受け取り口へ送る。
+  // 同じ端末からの再訪は同じIDになるので、ユニーク訪問者数が数えられる。
+  // 失敗しても島は普通に動く（エラー表示なし）。
+  (function countVisit() {
+    try {
+      var vid = null;
+      try { vid = window.localStorage.getItem("stamp-island-visitor-id"); } catch (e) { /* 保存できない環境では毎回新しいIDになる */ }
+      if (!vid) {
+        vid = (window.crypto && typeof window.crypto.randomUUID === "function")
+          ? window.crypto.randomUUID()
+          : "v-" + Date.now().toString(36) + "-" +
+            Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+        try { window.localStorage.setItem("stamp-island-visitor-id", vid); } catch (e) { /* 保存できなくても送信はする */ }
+      }
+      fetch("https://stamp-island.watachi-factory.workers.dev/visit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ vid: vid }),
+        keepalive: true
+      }).catch(function () { /* 数えられなくても島はそのまま */ });
+    } catch (e) { /* 数えられなくても島はそのまま */ }
+  })();
+
   var viewW = 0, viewH = 0, dpr = 1;
   var cam = { x: 4900, y: 3950, scale: 0.7 };
   var vel = { x: 0, y: 0 };
