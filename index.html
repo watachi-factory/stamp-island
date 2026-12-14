@@ -965,11 +965,16 @@
     box-shadow: 0 0 0 9999px rgba(46,36,24,.55);
     cursor: move; touch-action: none;
   }
+  /* 中心だけを示す小さな半透明の「+」。以前の白い十字帯は
+     「その部分に画像を収める必要がある」と誤解されたため置かない */
   #cropRect::before, #cropRect::after {
-    content: ""; position: absolute; background: rgba(255,255,255,.65); pointer-events: none;
+    content: ""; position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%); border-radius: 999px;
+    background: rgba(217,96,122,.55); pointer-events: none;
+    box-shadow: 0 0 6px rgba(255,255,255,.85);
   }
-  #cropRect::before { left: 33.333%; right: 33.333%; top: 0; bottom: 0; border-left: 1.5px dashed rgba(255,255,255,.8); border-right: 1.5px dashed rgba(255,255,255,.8); }
-  #cropRect::after { top: 33.333%; bottom: 33.333%; left: 0; right: 0; border-top: 1.5px dashed rgba(255,255,255,.8); border-bottom: 1.5px dashed rgba(255,255,255,.8); }
+  #cropRect::before { width: min(28px, 50%); height: 5px; }
+  #cropRect::after { width: 5px; height: min(28px, 50%); }
   .cropHandle {
     position: absolute; width: 30px; height: 30px; border-radius: 50%;
     background: #fffbf0; border: 3.5px solid #d9607a; z-index: 2; touch-action: none;
