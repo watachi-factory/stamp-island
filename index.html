@@ -5517,7 +5517,9 @@
     var best = null, bestD = -1;
     for (var t = 0; t < 40; t++) {
       var p;
-      if (Math.random() < 0.3) {
+      // レアはお知らせで「〇〇ゾーンにあるみたいだよ」と伝えられるよう、
+      // 必ずどこかのゾーンの中に落とす（原っぱの真ん中には落とさない）
+      if (!rare && Math.random() < 0.3) {
         p = { x: 500 + Math.random() * (WORLD_W - 1000), y: 500 + Math.random() * (WORLD_H - 1000) };
         if (blocked(p.x, p.y)) continue;
       } else {
@@ -5846,6 +5848,19 @@
     { date: "2026-12-14",
       text: "ポンコツ丸が新たに島の住民となりました。気に入ってくれるといいな。" }
   ];
+  // いつも流れる案内。お知らせのあとに、この順で1件ずつ流れる。
+  // null の枠はレアおやつの案内で、実際に落ちているゾーン名をその都度入れる
+  // （拾われた後・無いときは、その枠を飛ばして次の案内を流す）。
+  var ISLAND_TIPS = [
+    "BGMは左下のアイコンをタップして消せるよ",
+    "『住民登録』から、あなたのキャラも島の住民にしちゃおう",
+    null,
+    "スキは一日一回押せるよ。毎日来て気持ちを伝えよう",
+    "仕草を撮影すると好感度が上がるよ",
+    "親友になるとお手紙がもらえるよ",
+    "おやつは島に落ちてるよ。拾って住民にあげよう",
+    "住民帳で会いたい住民のエリアが分かるよ"
+  ];
   // お知らせティッカー：画面上部にたまに現れて、文字が右から左へ流れて消える。
   // 常時表示で画面を塞がないよう、消えてから次まで40秒ほど空ける。
   // ほかの画面（モーダル・トースト・お手紙のお知らせ）が出ている間は重ねず、少し待ってから出す。
@@ -5855,17 +5870,47 @@
   var newsTickerIndex = 0;
   var newsTickerTimer = 0;
   var newsTickerAnim = null;
+  var newsTickerShowingRare = false; // いまレアおやつの案内を流しているか
   var newsTickerReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   function scheduleNewsTicker(delay) {
     clearTimeout(newsTickerTimer);
     newsTickerTimer = setTimeout(showNewsTicker, delay);
   }
   function hideNewsTicker() {
+    newsTickerShowingRare = false;
+    if (newsTickerAnim) { newsTickerAnim.cancel(); newsTickerAnim = null; }
     newsTicker.classList.remove("show");
     scheduleNewsTicker(40000);
   }
+  // きょうのレアおやつがまだ島に落ちていたら、そのゾーン名入りの文を返す。
+  // 拾われた後・無いときは null（その枠は飛ばす）。
+  function rareTreatNewsText() {
+    for (var i = 0; i < treats.length; i++) {
+      if (treats[i].rare) {
+        return "レアおやつが" + zoneAt(treats[i].x, treats[i].y).name +
+          "にあるみたいだよ";
+      }
+    }
+    return null;
+  }
+  // 次に流す文を順番に返す。レアおやつが無い回はその枠だけ飛ばすので、
+  // ほかの案内の順番と、流れる頻度（消えてから40秒空け）は変わらない。
+  function nextNewsTickerText() {
+    var total = ISLAND_NEWS.length + ISLAND_TIPS.length;
+    for (var n = 0; n < total; n++) {
+      var slot = newsTickerIndex % total;
+      newsTickerIndex++;
+      var text = slot < ISLAND_NEWS.length
+        ? ISLAND_NEWS[slot].text
+        : ISLAND_TIPS[slot - ISLAND_NEWS.length];
+      newsTickerShowingRare = text === null;
+      if (newsTickerShowingRare) text = rareTreatNewsText();
+      if (text) return text;
+    }
+    newsTickerShowingRare = false;
+    return null;
+  }
   function showNewsTicker() {
-    if (!ISLAND_NEWS.length) return;
     if (document.hidden ||
         document.querySelector(".modal.open") ||
         document.getElementById("toast").classList.contains("show") ||
@@ -5873,9 +5918,9 @@
       scheduleNewsTicker(6000);
       return;
     }
-    var item = ISLAND_NEWS[newsTickerIndex % ISLAND_NEWS.length];
-    newsTickerIndex++;
-    newsTickerText.textContent = item.text;
+    var text = nextNewsTickerText();
+    if (!text) { scheduleNewsTicker(40000); return; }
+    newsTickerText.textContent = text;
     var still = newsTickerReduced.matches || !newsTickerText.animate;
     newsTicker.classList.toggle("static", still);
     newsTicker.classList.add("show");
@@ -6927,6 +6972,8 @@
         stats.rareTreatsFound++;
         spawnHearts(bestTreat.x, bestTreat.y - 40, 14, true);
         toast("✦ レアおやつゲット！（レア " + rarePouch + "）\nあげると好感度大幅アップ！", 3400);
+        // 案内が流れている最中に拾われたら、もう無い場所の案内なので引っ込める
+        if (newsTickerShowingRare) hideNewsTicker();
       } else {
         scheduleTreatRespawn(); // すぐには湧かない。しばらくして別の場所に
         pouch++;
