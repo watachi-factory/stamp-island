@@ -289,15 +289,15 @@
   }
   /* 説明の「？」。押すと説明カード2枚を順に表示する。
      左下メニューの「島を宣伝」の下、BGMボタンの右に並べる */
-  /* スピーカーと「？」は同じ26pxで大きさを揃える */
+  /* 音符と「？」は同じ26pxで大きさを揃える */
   #helpBtn { color: #d9607a; font-size: 26px; }
   /* BGMのオン・オフ。左下メニューの「島を宣伝」の下、「？」の左に並べる。
-     オンでは音の波、オフでは斜線が出る */
+     音符のアイコンで、オフでは色が薄くなって斜線が出る */
   #bgmBtn svg { width: 26px; height: 26px; display: block; overflow: visible; }
   #bgmBtn .bgmSlash { display: none; }
   #bgmBtn.off { background: #f3ecdc; }
-  #bgmBtn.off .bgmCone { fill: #e3d3ae; }
-  #bgmBtn.off .bgmWaves { display: none; }
+  #bgmBtn.off .bgmNoteHead, #bgmBtn.off .bgmBeam { fill: #e3d3ae; }
+  #bgmBtn.off .bgmSparkle { display: none; }
   #bgmBtn.off .bgmSlash { display: block; }
 
   #dragHint {
@@ -1335,12 +1335,15 @@
   <div class="utilityRow">
     <button class="toolBtn" id="bgmBtn" type="button" aria-pressed="true" aria-label="BGMを止める" title="BGMのオン・オフ">
       <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-        <path class="bgmCone" d="M10 19 L17 19 L29 10.5 L29 37.5 L17 29 L10 29 Z" fill="#ffe89a" stroke="#7a5230" stroke-width="3" stroke-linejoin="round"/>
-        <g class="bgmWaves" fill="none" stroke="#d9607a" stroke-width="3" stroke-linecap="round">
-          <path d="M33.5 18.5 Q37.5 24 33.5 29.5"/>
-          <path d="M37.5 14.5 Q44 24 37.5 33.5"/>
+        <path class="bgmSparkle" d="M9.5 6.5 L11 10.5 L15 12 L11 13.5 L9.5 17.5 L8 13.5 L4 12 L8 10.5 Z" fill="#f7c948" stroke="#7a5230" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M21.8 35.5 L21.8 14.5 M40.8 32 L40.8 11" fill="none" stroke="#7a5230" stroke-width="3.6" stroke-linecap="round"/>
+        <path class="bgmBeam" d="M19.8 10.8 L42.8 7.2 L42.8 14.6 L19.8 18.2 Z" fill="#ffd9e2" stroke="#7a5230" stroke-width="3" stroke-linejoin="round"/>
+        <ellipse class="bgmNoteHead" cx="15.5" cy="36.5" rx="7.2" ry="5.4" fill="#ffe89a" stroke="#7a5230" stroke-width="3" transform="rotate(-18 15.5 36.5)"/>
+        <ellipse class="bgmNoteHead" cx="34.5" cy="33" rx="7.2" ry="5.4" fill="#ffe89a" stroke="#7a5230" stroke-width="3" transform="rotate(-18 34.5 33)"/>
+        <g class="bgmSlash" fill="none" stroke-linecap="round">
+          <path d="M8 40.5 L40.5 7.5" stroke="#fffbf0" stroke-width="6.4"/>
+          <path d="M8 40.5 L40.5 7.5" stroke="#d9607a" stroke-width="3.6"/>
         </g>
-        <path class="bgmSlash" d="M9 39 L39 9" fill="none" stroke="#d9607a" stroke-width="3.4" stroke-linecap="round"/>
       </svg>
     </button>
     <button class="toolBtn" id="helpBtn" type="button" aria-label="島の遊び方と仲良くなりかたを見る">?</button>
@@ -1697,7 +1700,7 @@
         <li>正式版へ移行する際などに、<b>やむを得ず島からいなくなる可能性</b>があります。</li>
         <li>ランキングはテスト版のため、まだ機能していません。</li>
         <li><b>住民登録は無料</b>です。正式版ではどうするかまだ未定です。</li>
-        <li>好感度などの記録は、使っている<b>端末の中だけ</b>に保存されます。</li>
+        <li>好感度などの記録は、使っている<b>端末のブラウザの中だけ</b>に自動で保存されます。別の端末やブラウザには引き継がれません。</li>
         <li>キャラクターを住民登録したら、<b>なるべくご自身でもこの島の宣伝をお願いします</b>。この島に人が訪れてくれることが、とても重要です。左下メニューの「島を宣伝」ボタンから、URL入りの定型文ですぐ投稿できます。</li>
       </ul>
     </div>
@@ -1721,7 +1724,7 @@
         <li>正式版へ移行する際などに、<b>やむを得ず島からいなくなる可能性</b>があります。</li>
         <li>ランキングはテスト版のため、まだ機能していません。</li>
         <li><b>住民登録は無料</b>です。正式版ではどうするかまだ未定です。</li>
-        <li>好感度などの記録は、使っている<b>端末の中だけ</b>に保存されます。</li>
+        <li>好感度などの記録は、使っている<b>端末のブラウザの中だけ</b>に自動で保存されます。別の端末やブラウザには引き継がれません。</li>
         <li>キャラクターを住民登録したら、<b>なるべくご自身でもこの島の宣伝をお願いします</b>。この島に人が訪れてくれることが、とても重要です。左下メニューの「島を宣伝」ボタンから、URL入りの定型文ですぐ投稿できます。</li>
       </ul>
     </div>
@@ -5439,6 +5442,7 @@
   function receiveLetter(res) {
     if (!hasLetterWaiting(res)) return false;
     res.letterReceived = true;
+    scheduleSave();
     var qi = letterNoticeQueue.indexOf(res);
     if (qi >= 0) letterNoticeQueue.splice(qi, 1);
     if (!letterNoticeQueue.length) letterNoticeEl.classList.remove("show");
@@ -5492,6 +5496,7 @@
     }
     updateHUD();
     if (typeof currentCardResident !== "undefined" && currentCardResident === res) updateResidentCard(res);
+    scheduleSave();
     return { leveled: leveled, level: after, firstMeet: firstMeet };
   }
   function meetBonus(res) { return res.met ? 0 : AFFECTION.firstMeet; }
@@ -5550,6 +5555,199 @@
   }
   ensureRareTreat();
   setInterval(ensureRareTreat, 30000);
+
+  // ---------- 自動セーブ ----------
+  // 好感度・スキ済み・会った住民・仕草コレクション・もらったお手紙・
+  // おやつの所持数・レアおやつの取得状況・日付ロック（おしゃべり2時間／
+  // スキ1日1回／撮影1日1回／おやつ1日3個）を、この端末のこのブラウザの
+  // localStorage に保存する。開いたら選ぶ画面なしで自動で続きから始まる。
+  // 別の端末・別のブラウザには引き継がれない。保存データが壊れていたら
+  // 新規で始める（島が止まることはない）。
+  // 住民の記録は名前をキーにするので、住民の名前を変えるとその住民の
+  // 記録は引き継がれない（同名の住民は作らないこと）。
+  var SAVE_KEY = "stamp-island-save-v1";
+  var rarePickedDate = ""; // レアおやつを拾った日（その日はもう落ちてこない）
+  var saveReady = false; // 読み込みが終わる前に保存して上書きしないため
+  var saveTimer = 0;
+  var saveDirty = false;
+  function saveNum(v, max) {
+    v = typeof v === "number" && isFinite(v) ? Math.floor(v) : 0;
+    return Math.max(0, Math.min(max || 1000000000, v));
+  }
+  function saveDateStr(v) {
+    return typeof v === "string" && /^\d{4}-\d{1,2}-\d{1,2}$/.test(v) ? v : "";
+  }
+  function capturedPhotoData(srcCanvas) {
+    // 仕草コレクションの写真は、保存できるよう小さくして持つ
+    // （元の大きさの写真は、撮影直後に保存ボタンで保存できる）。
+    try {
+      var w = 480, h = Math.round(srcCanvas.height * w / srcCanvas.width);
+      var c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(srcCanvas, 0, 0, w, h);
+      return c.toDataURL("image/jpeg", 0.82);
+    } catch (e) { return ""; }
+  }
+  function buildSaveData(withPhotos) {
+    var resData = {};
+    residents.forEach(function (res) {
+      var caps = {};
+      GESTURE_SLOT_DEFS.forEach(function (def) {
+        var cap = res.capturedGestures[def.key];
+        if (!cap) { caps[def.key] = null; return; }
+        var entry = { count: saveNum(cap.count, 100000) };
+        if (withPhotos && typeof cap.photoData === "string" && cap.photoData) {
+          entry.photoData = cap.photoData;
+        }
+        caps[def.key] = entry;
+      });
+      resData[res.name] = {
+        affection: saveNum(res.affection, 100000),
+        met: !!res.met,
+        talks: saveNum(res.talks), photos: saveNum(res.photos),
+        rarePhotos: saveNum(res.rarePhotos),
+        superPhotos: saveNum(res.superPhotos),
+        completePhotos: saveNum(res.completePhotos),
+        treatsGiven: saveNum(res.treatsGiven),
+        suki: saveNum(res.suki), sukiDate: saveDateStr(res.sukiDate),
+        lastTalkPointAt: saveNum(res.lastTalkPointAt, Date.now()),
+        lastPhotoPointDate: saveDateStr(res.lastPhotoPointDate),
+        treatsToday: saveNum(res.treatsToday, TREAT_DAILY_MAX),
+        treatsDate: saveDateStr(res.treatsDate),
+        letterReceived: !!res.letterReceived,
+        gesturesSinceSuper: saveNum(res.gesturesSinceSuper, 100000),
+        gesturesSinceComplete: saveNum(res.gesturesSinceComplete, 100000),
+        forceSuperNext: !!res.forceSuperNext,
+        forceCompleteNext: !!res.forceCompleteNext,
+        reactionSuki: res.reactionSuki.map(function (e) {
+          return { count: saveNum(e.count, 100000),
+            date: saveDateStr(e.date), seen: !!e.seen };
+        }),
+        capturedGestures: caps
+      };
+    });
+    var statsData = {};
+    Object.keys(stats).forEach(function (k) { statsData[k] = saveNum(stats[k]); });
+    return {
+      v: 1, savedAt: Date.now(),
+      pouch: saveNum(pouch, 9999), rarePouch: saveNum(rarePouch, 9999),
+      rarePickedDate: saveDateStr(rarePickedDate),
+      stats: statsData, residents: resData
+    };
+  }
+  function saveGame() {
+    if (!saveReady) return;
+    clearTimeout(saveTimer); saveTimer = 0; saveDirty = false;
+    try {
+      window.localStorage.setItem(SAVE_KEY, JSON.stringify(buildSaveData(true)));
+    } catch (e) {
+      // 写真で容量がいっぱいなら、写真なしで記録だけでも残す
+      try {
+        window.localStorage.setItem(SAVE_KEY, JSON.stringify(buildSaveData(false)));
+      } catch (e2) { /* 保存できない環境でも島はそのまま遊べる */ }
+    }
+  }
+  // 変化のたびにすぐ書かず、少し待ってまとめて書く。
+  // 閉じる・離れる瞬間は下の pagehide / visibilitychange で取りこぼさない。
+  function scheduleSave() {
+    if (!saveReady) return;
+    saveDirty = true;
+    if (saveTimer) return;
+    saveTimer = setTimeout(saveGame, 500);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden && saveDirty) saveGame();
+  });
+  window.addEventListener("pagehide", function () {
+    if (saveDirty) saveGame();
+  });
+  setInterval(function () { if (saveDirty) saveGame(); }, 15000);
+  function loadSave() {
+    var data = null;
+    try {
+      var raw = window.localStorage.getItem(SAVE_KEY);
+      if (raw) data = JSON.parse(raw);
+    } catch (e) { data = null; }
+    if (!data || typeof data !== "object" || data.v !== 1 ||
+        !data.residents || typeof data.residents !== "object") {
+      // 壊れていたら新規で始める。壊れたデータは消しておく
+      try { window.localStorage.removeItem(SAVE_KEY); } catch (e) {}
+      saveReady = true;
+      return;
+    }
+    pouch = saveNum(data.pouch, 9999);
+    rarePouch = saveNum(data.rarePouch, 9999);
+    rarePickedDate = saveDateStr(data.rarePickedDate);
+    if (data.stats && typeof data.stats === "object") {
+      Object.keys(stats).forEach(function (k) {
+        stats[k] = saveNum(data.stats[k]);
+      });
+    }
+    residents.forEach(function (res) {
+      var d = data.residents[res.name];
+      if (!d || typeof d !== "object") return;
+      res.affection = saveNum(d.affection, 100000);
+      res.met = !!d.met || res.affection > 0;
+      res.talks = saveNum(d.talks);
+      res.photos = saveNum(d.photos);
+      res.rarePhotos = saveNum(d.rarePhotos);
+      res.superPhotos = saveNum(d.superPhotos);
+      res.completePhotos = saveNum(d.completePhotos);
+      res.treatsGiven = saveNum(d.treatsGiven);
+      res.suki = saveNum(d.suki);
+      res.sukiDate = saveDateStr(d.sukiDate);
+      res.lastTalkPointAt = saveNum(d.lastTalkPointAt, Date.now());
+      res.lastPhotoPointDate = saveDateStr(d.lastPhotoPointDate);
+      res.treatsToday = saveNum(d.treatsToday, TREAT_DAILY_MAX);
+      res.treatsDate = saveDateStr(d.treatsDate);
+      res.letterReceived = !!d.letterReceived;
+      if (res.letterReceived) res.met = true;
+      res.gesturesSinceSuper = saveNum(d.gesturesSinceSuper, 100000);
+      res.gesturesSinceComplete = saveNum(d.gesturesSinceComplete, 100000);
+      res.forceSuperNext = !!d.forceSuperNext;
+      res.forceCompleteNext = !!d.forceCompleteNext;
+      if (Array.isArray(d.reactionSuki)) {
+        res.reactionSuki = res.reactionSuki.map(function (cur, i) {
+          var e = d.reactionSuki[i];
+          if (!e || typeof e !== "object") return cur;
+          return { count: saveNum(e.count, 100000),
+            date: saveDateStr(e.date), seen: !!e.seen };
+        });
+      }
+      if (d.capturedGestures && typeof d.capturedGestures === "object") {
+        GESTURE_SLOT_DEFS.forEach(function (def) {
+          var cap = d.capturedGestures[def.key];
+          if (!cap || typeof cap !== "object") return;
+          var count = saveNum(cap.count, 100000);
+          if (!count) return;
+          var photoData = typeof cap.photoData === "string" &&
+            cap.photoData.indexOf("data:image/jpeg;base64,") === 0 &&
+            cap.photoData.length < 700000 ? cap.photoData : "";
+          res.capturedGestures[def.key] = {
+            count: count, photoUrl: photoData || null, photoData: photoData
+          };
+          // 撮影済みの記録と回数がずれないようにそろえる
+          if (def.key === "rare") res.rarePhotos = Math.max(res.rarePhotos, count);
+          if (def.key === "super") res.superPhotos = Math.max(res.superPhotos, count);
+          if (def.key === "complete") {
+            res.completePhotos = Math.max(res.completePhotos, count);
+          }
+        });
+      }
+    });
+    // きょうのレアおやつをもう拾っていたら、島に置き直さない
+    if (rarePickedDate === todayKey()) {
+      treats = treats.filter(function (tr) { return !tr.rare; });
+      rareTreatDay = todayKey();
+    }
+    saveReady = true;
+    // お手紙を待っている住民がいたら、開いたときに知らせる
+    // （説明カードが開いている間は、閉じるまで待って出る）
+    residents.forEach(function (res) {
+      if (hasLetterWaiting(res)) queueLetterNotice(res);
+    });
+  }
+  loadSave();
   function drawTreat(g, tr, now) {
     var rare = !!tr.rare;
     var bob = Math.sin(now / (rare ? 340 : 420) + tr.phase) * (rare ? 6 : 5);
@@ -6081,6 +6279,7 @@
     if (!entry || entry.seen || entry.date) return;
     var wasComplete = isCompleteUnlocked(res);
     entry.seen = true;
+    scheduleSave();
     // 最後の1枚を解放した瞬間がコンプリート仕草の解放。
     // 画像が登録されていれば、次の仕草はコンプリート確定にして見せ場を作る。
     if (!wasComplete && isCompleteUnlocked(res)) {
@@ -6129,6 +6328,7 @@
     if (typeof currentCardResident !== "undefined" && currentCardResident === res) {
       updateResidentCard(res);
     }
+    scheduleSave();
     return true;
   }
   // スタンプ真上のハートを、いま表示中のスタンプの状態に合わせる。
@@ -6338,8 +6538,14 @@
     if (!tier) {
       // 「今回は仕草なし」でも天井カウンタは進める。
       // 特別仕草だけ登録した住民が、いつまでも見せないままにならないため。
-      if (hasGestureTier(res, "super") && isMaxAffection(res)) res.gesturesSinceSuper++;
-      if (hasGestureTier(res, "complete") && isCompleteUnlocked(res)) res.gesturesSinceComplete++;
+      var pityMoved = false;
+      if (hasGestureTier(res, "super") && isMaxAffection(res)) {
+        res.gesturesSinceSuper++; pityMoved = true;
+      }
+      if (hasGestureTier(res, "complete") && isCompleteUnlocked(res)) {
+        res.gesturesSinceComplete++; pityMoved = true;
+      }
+      if (pityMoved) scheduleSave();
       res.gesturePending = hasAnyGesture(res);
       return false;
     }
@@ -6362,6 +6568,12 @@
     else if (hasGestureTier(res, "super") && isMaxAffection(res)) res.gesturesSinceSuper++;
     if (tier === "complete") { res.forceCompleteNext = false; res.gesturesSinceComplete = 0; }
     else if (hasGestureTier(res, "complete") && isCompleteUnlocked(res)) res.gesturesSinceComplete++;
+    // 天井カウンタや確定フラグが動いたときだけ保存予約する
+    if (tier === "super" || tier === "complete" ||
+        (hasGestureTier(res, "super") && isMaxAffection(res)) ||
+        (hasGestureTier(res, "complete") && isCompleteUnlocked(res))) {
+      scheduleSave();
+    }
     return true;
   }
   function residentImg(res, now) {
@@ -6969,6 +7181,7 @@
       if (bestTreat.rare) {
         // レアは1日1個だけ。拾ったらその日はもう落ちてこない
         rarePouch++;
+        rarePickedDate = todayKey();
         stats.rareTreatsFound++;
         spawnHearts(bestTreat.x, bestTreat.y - 40, 14, true);
         toast("✦ レアおやつゲット！（レア " + rarePouch + "）\nあげると好感度大幅アップ！", 3400);
@@ -6983,6 +7196,7 @@
       }
       updateHUD();
       if (currentCardResident) updateResidentCard(currentCardResident);
+      scheduleSave();
       return;
     }
     // 頭上のお手紙をタップしたら受け取る（住民本人より先に判定する）
@@ -7037,6 +7251,7 @@
         : "あと約" + remainMin + "分で上がるよ");
     }
     showResidentCard(best);
+    scheduleSave();
   }
 
   // ---------- photo ----------
@@ -7204,9 +7419,13 @@
         var prevCap = target.capturedGestures[capturedSlotKey];
         firstGestureCapture = !prevCap;
         gestureCaptureCount = (prevCap ? prevCap.count : 0) + 1;
-        if (prevCap && prevCap.photoUrl) URL.revokeObjectURL(prevCap.photoUrl);
+        if (prevCap && prevCap.photoUrl &&
+            prevCap.photoUrl.indexOf("blob:") === 0) {
+          URL.revokeObjectURL(prevCap.photoUrl);
+        }
         target.capturedGestures[capturedSlotKey] = {
-          count: gestureCaptureCount, photoUrl: URL.createObjectURL(blob)
+          count: gestureCaptureCount, photoUrl: URL.createObjectURL(blob),
+          photoData: capturedPhotoData(pc)
         };
       }
       // 撮影自体は何回でも。好感度が上がるのは、同じ住民に1日1回だけ
@@ -7588,12 +7807,19 @@
           '<span class="pgImgWrap"><span class="pgNoneText">登録なしです</span></span>' +
           label + '<span class="pgState"></span></div>';
       }
-      if (cap) {
+      if (cap && cap.photoUrl) {
         return '<button type="button" class="profileGestureSlot tier-' + def.tier +
           ' captured" data-gesture-slot="' + def.key + '" aria-label="' +
           escapeHtml(def.label) + 'の写真を見る">' +
           '<span class="pgImgWrap"><img src="' + escapeHtml(img.src) + '" alt="" /></span>' +
           label + '<span class="pgState">撮影済み（' + cap.count + '回）</span></button>';
+      }
+      if (cap) {
+        // 撮影済みの記録は残っているが、写真そのものが残っていない枠
+        // （保存容量の都合で写真だけ落とした場合など）
+        return '<div class="profileGestureSlot tier-' + def.tier + ' captured">' +
+          '<span class="pgImgWrap"><img src="' + escapeHtml(img.src) + '" alt="" /></span>' +
+          label + '<span class="pgState">撮影済み（' + cap.count + '回）</span></div>';
       }
       return '<div class="profileGestureSlot tier-' + def.tier + '">' +
         '<span class="pgImgWrap"><img class="pgSilhouette" src="' + escapeHtml(img.src) +
