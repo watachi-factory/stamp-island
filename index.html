@@ -183,8 +183,13 @@
   @media (prefers-reduced-motion: reduce) {
     .promoMega { animation: none; }
   }
-  .zoomRow { display: flex; gap: 6px; grid-column: 1 / -1; }
-  .zoomRow .toolBtn { flex: 1; min-height: 34px; font-size: 17px; padding: 2px 0; line-height: 1; }
+  /* 「島を宣伝」の下の段：BGMのオン・オフと説明の「？」を並べる。
+     ズームはピンチ（とホイール）でやるので、−／＋ボタンは置かない */
+  .utilityRow { display: flex; gap: 6px; grid-column: 1 / -1; }
+  .utilityRow .toolBtn {
+    flex: 1; min-height: 38px; padding: 2px 0; line-height: 1;
+    display: flex; align-items: center; justify-content: center;
+  }
 
   /* シャッターは常に同じ位置に固定。住民カード表示中でも移動・縮小しない。
      カード（z-index:24）より前に出して、その場で撮影できるようにする。
@@ -282,28 +287,13 @@
     padding: 2px 9px; border-radius: 999px; background: rgba(74,52,33,.68);
     font-size: 11px; line-height: 1.45; font-weight: 800; color: #fffbf0; white-space: nowrap;
   }
-  /* カメラの上の小さな丸「？」。押すと説明カード2枚を順に表示する。
-     シャッターの位置をずらさないよう、包む箱の上側に絶対配置する */
-  #helpBtn {
-    position: absolute; left: 50%; bottom: calc(100% + 7px); transform: translateX(-50%);
-    width: 30px; height: 30px; border-radius: 50%; padding: 0;
-    border: 2.5px solid #7a5230; background: #fffbf0; color: #d9607a;
-    font: inherit; font-size: 17px; font-weight: 800; line-height: 1;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 3px 0 rgba(90,58,32,.45); cursor: pointer;
-  }
-  #helpBtn:active { transform: translateX(-50%) translateY(2px); box-shadow: 0 1px 0 rgba(90,58,32,.45); }
-  /* BGMのオン・オフ。メニューの場所を取らないよう、カメラの上の「？」の左に
-     小さな丸ボタンで置く。オンのときは音の波、オフのときは斜線が出る */
-  #bgmBtn {
-    position: absolute; right: calc(50% + 21px); bottom: calc(100% + 4px);
-    width: 36px; height: 36px; border-radius: 50%; padding: 0;
-    border: 2.5px solid #7a5230; background: #fffbf0;
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 3px 0 rgba(90,58,32,.45); cursor: pointer;
-  }
-  #bgmBtn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(90,58,32,.45); }
-  #bgmBtn svg { width: 24px; height: 24px; display: block; overflow: visible; }
+  /* 説明の「？」。押すと説明カード2枚を順に表示する。
+     左下メニューの「島を宣伝」の下、BGMボタンの右に並べる */
+  /* スピーカーと「？」は同じ26pxで大きさを揃える */
+  #helpBtn { color: #d9607a; font-size: 26px; }
+  /* BGMのオン・オフ。左下メニューの「島を宣伝」の下、「？」の左に並べる。
+     オンでは音の波、オフでは斜線が出る */
+  #bgmBtn svg { width: 26px; height: 26px; display: block; overflow: visible; }
   #bgmBtn .bgmSlash { display: none; }
   #bgmBtn.off { background: #f3ecdc; }
   #bgmBtn.off .bgmCone { fill: #e3d3ae; }
@@ -1342,9 +1332,18 @@
   <button class="toolBtn" id="residentsBtn" type="button"><span class="heart">✎</span> 住民帳</button>
   <button class="toolBtn" id="rankingBtn" type="button" aria-label="ランキング（工事中）"><span class="constructionBadge" aria-hidden="true">工事中</span><span class="heart">♥</span> ランキング</button>
   <button class="toolBtn" id="promoBtn" type="button"><span class="promoMega" aria-hidden="true"><svg viewBox="0 0 60 44" aria-hidden="true" focusable="false"><path d="M50.5 11.5 Q54.5 19 50.3 26.8" fill="none" stroke="#e85d8a" stroke-width="2.7" stroke-linecap="round"/><path d="M55 7.2 Q60.5 19 54.8 31" fill="none" stroke="#f2a7bb" stroke-width="2.7" stroke-linecap="round"/><path d="M18.6 23.8 L21.2 36.4 C21.5 38.9 25.9 38.8 25.7 36.1 L24.4 25.6 C22.6 24.6 20.4 24 18.6 23.8 Z" fill="#ffe89a" stroke="#7a5230" stroke-width="2.8" stroke-linejoin="round"/><path d="M14.2 15.6 C23.5 11.4 33.5 7.8 41.8 6.1 L42.6 31.9 C34.2 30.6 23.8 27.2 14.1 23.6 C12.9 21.1 13 18.1 14.2 15.6 Z" fill="#fffbf0" stroke="#7a5230" stroke-width="2.8" stroke-linejoin="round"/><path d="M33.8 10.6 C35.2 16.2 35.1 22 33.7 27.6" fill="none" stroke="#f2a7bb" stroke-width="4.6" stroke-linecap="round"/><ellipse cx="42.4" cy="19" rx="4.7" ry="12.9" fill="#ffd9e2" stroke="#7a5230" stroke-width="2.8" transform="rotate(2 42.4 19)"/><ellipse cx="42.9" cy="19" rx="2" ry="8.2" fill="#efa9bc" transform="rotate(2 42.9 19)"/><rect x="4.6" y="15.4" width="9.6" height="8.4" rx="3.6" fill="#ffe89a" stroke="#7a5230" stroke-width="2.8" transform="rotate(-3 9.4 19.6)"/></svg></span>島を宣伝</button>
-  <div class="zoomRow">
-    <button class="toolBtn" id="zoomOut" type="button" aria-label="ズームアウト">−</button>
-    <button class="toolBtn" id="zoomIn" type="button" aria-label="ズームイン">＋</button>
+  <div class="utilityRow">
+    <button class="toolBtn" id="bgmBtn" type="button" aria-pressed="true" aria-label="BGMを止める" title="BGMのオン・オフ">
+      <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <path class="bgmCone" d="M10 19 L17 19 L29 10.5 L29 37.5 L17 29 L10 29 Z" fill="#ffe89a" stroke="#7a5230" stroke-width="3" stroke-linejoin="round"/>
+        <g class="bgmWaves" fill="none" stroke="#d9607a" stroke-width="3" stroke-linecap="round">
+          <path d="M33.5 18.5 Q37.5 24 33.5 29.5"/>
+          <path d="M37.5 14.5 Q44 24 37.5 33.5"/>
+        </g>
+        <path class="bgmSlash" d="M9 39 L39 9" fill="none" stroke="#d9607a" stroke-width="3.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button class="toolBtn" id="helpBtn" type="button" aria-label="島の遊び方と仲良くなりかたを見る">?</button>
   </div>
 </div>
 
@@ -1359,17 +1358,6 @@
     </svg>
   </button>
   <div id="shutterLabel">探してね</div>
-  <button id="helpBtn" type="button" aria-label="島の遊び方と仲良くなりかたを見る">?</button>
-  <button id="bgmBtn" type="button" aria-pressed="true" aria-label="BGMを止める" title="BGMのオン・オフ">
-    <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <path class="bgmCone" d="M10 19 L17 19 L29 10.5 L29 37.5 L17 29 L10 29 Z" fill="#ffe89a" stroke="#7a5230" stroke-width="3" stroke-linejoin="round"/>
-      <g class="bgmWaves" fill="none" stroke="#d9607a" stroke-width="3" stroke-linecap="round">
-        <path d="M33.5 18.5 Q37.5 24 33.5 29.5"/>
-        <path d="M37.5 14.5 Q44 24 37.5 33.5"/>
-      </g>
-      <path class="bgmSlash" d="M9 39 L39 9" fill="none" stroke="#d9607a" stroke-width="3.4" stroke-linecap="round"/>
-    </svg>
-  </button>
 </div>
 
 <!-- 島のBGM。ループ再生で、最初のタップで流し始める（自動再生はブラウザが止めるため） -->
@@ -2048,7 +2036,7 @@
 
   // ---------- BGM ----------
   // ブラウザの仕様で自動再生できないので、最初のタップ／キー操作で流し始める。
-  // 音量は控えめに0.3まで、ふわっとフェードインする。右下のスピーカーボタンで
+  // 音量は控えめに0.3まで、ふわっとフェードインする。左下メニューのスピーカーボタンで
   // オン・オフでき、止めたときは続きから再開する（曲はループ再生）。
   var bgm = document.getElementById("bgm");
   var bgmBtn = document.getElementById("bgmBtn");
@@ -6817,8 +6805,7 @@
     }
     clampCam();
   }
-  document.getElementById("zoomIn").addEventListener("click", function () { setZoom(1.22); });
-  document.getElementById("zoomOut").addEventListener("click", function () { setZoom(0.82); });
+  // ズームはピンチとホイールだけ（−／＋ボタンは置かない）
 
   // ---------- pointer: drag / pinch / tap ----------
   var pointers = new Map();
